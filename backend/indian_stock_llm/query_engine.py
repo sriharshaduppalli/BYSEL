@@ -100,6 +100,7 @@ class AssistantResponse:
     policy_reason: str = ""
     category: str = "stocks"
     prediction_signals: dict | None = None
+    diagnostics: dict | None = None
 
 
 class StockMarketAssistant:
@@ -401,32 +402,45 @@ class StockMarketAssistant:
                     "key_signals": list(signals.key_signals),
                     "overall_confidence": signals.overall_confidence,
                 }
+            # Clean answer for user, diagnostic metadata stored separately
             answer = (
-                f"Intent detected: {intent}.\n"
-                f"Category: {category}.\n"
-                f"Latency mode: {generated.latency_mode}.\n"
-                f"Model backend: {generated.model_name}.\n"
-                f"Data refresh timestamp: {self.data_layer.snapshot.refreshed_at}.\n"
-                f"Data lineage verified: {self.data_layer.validate_snapshot()}.\n"
-                f"Stale feeds: {self.data_layer.snapshot.stale_feeds or ('none',)}.\n"
-                f"Partial feeds: {self.data_layer.snapshot.partial_feeds or ('none',)}.\n"
-                f"Resolved entity: {resolved_entity if resolved_entity else 'None'}.\n"
-                f"{prediction_note}"
-                f"{deterministic_note + chr(10) if deterministic_note else ''}"
-                f"Relevant market context:\n{generated.answer}\n\n"
-                f"{self.learning_manager.daily_learning_summary()} "
-                "Use this as a starting point and validate with live NSE/BSE data before decisions."
+                f"{generated.answer}\n\n"
+                f"{self.learning_manager.daily_learning_summary()}\n"
+                "⚠️ Disclaimer: Use this as a starting point and validate with live NSE/BSE data before decisions."
             )
+
+            # Store all diagnostic metadata separately (not in user-facing answer)
+            diagnostics = {
+                "intent": intent,
+                "category": category,
+                "latency_mode": generated.latency_mode,
+                "model_backend": generated.model_name,
+                "data_refresh_timestamp": str(self.data_layer.snapshot.refreshed_at),
+                "data_lineage_verified": self.data_layer.validate_snapshot(),
+                "stale_feeds": list(self.data_layer.snapshot.stale_feeds) if self.data_layer.snapshot.stale_feeds else [],
+                "partial_feeds": list(self.data_layer.snapshot.partial_feeds) if self.data_layer.snapshot.partial_feeds else [],
+                "resolved_entity": resolved_entity if resolved_entity else "None",
+                "prediction_note": prediction_note.strip() if prediction_note else None,
+                "deterministic_note": deterministic_note if deterministic_note else None,
+            }
+
             confidence = min(MAX_CONFIDENCE, BASE_CONTEXT_CONFIDENCE + CONFIDENCE_PER_CONTEXT_ITEM * len(context_items))
         else:
             answer = (
-                f"Intent detected: {intent}. I could not find enough domain context in the local knowledge base. "
-                f"Latency mode: {self.config.latency_mode}. "
-                f"{self.learning_manager.daily_learning_summary()} "
+                f"I could not find enough domain context in the local knowledge base. "
+                f"{self.learning_manager.daily_learning_summary()}\n"
                 "Please enrich data sources for better accuracy."
             )
             confidence = 0.25
             prediction_signals = None
+            diagnostics = {
+                "intent": intent,
+                "category": category,
+                "latency_mode": self.config.latency_mode,
+                "model_backend": "fallback_no_context",
+                "resolved_entity": resolved_entity if resolved_entity else "None",
+                "error_reason": "insufficient_domain_context",
+            }
 
         if intent in factual_intents and not citations:
             answer = (
@@ -434,12 +448,17 @@ class StockMarketAssistant:
                 "Please refresh enterprise sources."
             )
             confidence = min(confidence, 0.2)
+            if diagnostics:
+                diagnostics["error_reason"] = "insufficient_citations_for_factual_intent"
+
         if confidence < self.config.min_confidence_threshold and (context_items or intent in factual_intents):
             answer = (
                 f"Low-confidence response ({confidence:.2f}) withheld for safety. "
                 "Please refine the question or refresh trusted data sources."
             )
             citations = ()
+            if diagnostics:
+                diagnostics["error_reason"] = "low_confidence_safety_threshold"
 
         return AssistantResponse(
             intent=intent,
@@ -451,6 +470,7 @@ class StockMarketAssistant:
             policy_reason=policy_decision.reason,
             category=category,
             prediction_signals=prediction_signals,
+            diagnostics=diagnostics,
         )
 
     def query(self, query: str) -> dict[str, Any]:
@@ -467,6 +487,7 @@ class StockMarketAssistant:
             "policy_reason": response.policy_reason,
             "category": response.category,
             "prediction_signals": response.prediction_signals,
+            "diagnostics": response.diagnostics,
             "acceptance": {
                 "accuracy_min": self.criteria.accuracy_min,
                 "groundedness_min": self.criteria.groundedness_min,
