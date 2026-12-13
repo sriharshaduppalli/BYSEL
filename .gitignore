@@ -35,3 +35,12 @@ android/hist.json
 out.json
 backend/.cache/
 backend/llm_data/embedding_cache.json
+
+# Secrets hygiene — these were once committed; they stay local-only forever.
+bysel.db
+GITHUB_SECRETS_SETUP.md
+GITHUB_SECRETS_MANUAL_SETUP.txt
+STEP3_GITHUB_SECRETS.md
+KEYSTORE_SETUP.md
+setup_github_secrets*.py
+.otp_patch_tmp/
