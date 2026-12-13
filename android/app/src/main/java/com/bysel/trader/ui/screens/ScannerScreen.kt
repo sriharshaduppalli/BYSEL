@@ -1,6 +1,7 @@
 package com.bysel.trader.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +49,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.animation.AnimatedVisibility
@@ -58,6 +60,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -74,6 +77,11 @@ import com.bysel.trader.data.models.ScannerAnomaly
 import com.bysel.trader.data.models.ScannerPillar
 import com.bysel.trader.data.models.ScannerRow
 import com.bysel.trader.data.models.ScoreHistoryResponse
+import com.bysel.trader.data.models.LiveScanResponse
+import com.bysel.trader.data.models.LiveScanRow
+import com.bysel.trader.data.models.FoScanResponse
+import com.bysel.trader.data.models.FoScanRow
+import com.bysel.trader.data.models.FoPerformanceResponse
 import com.bysel.trader.ui.components.CompactFilterChip
 import com.bysel.trader.ui.components.HabitLiteracyCatalog
 import com.bysel.trader.ui.components.exclusiveHorizontalScroll
@@ -95,7 +103,25 @@ private enum class ScannerModeChip(val apiMode: String, val title: String) {
     VALUE("value", "Value"),
     QUALITY_SCREEN("quality_screen", "Quality screen"),
     CUSTOM("custom", "Custom"),
+    LIVE("live", "Live scans"),
     FNO("fno", "F&O"),
+}
+
+/** ScanX-style live scans, served from /market/scanner/live. */
+private enum class LiveScanChip(val apiMode: String, val title: String) {
+    UNUSUAL_VOLUME("unusual_volume", "Unusual volume"),
+    AT_52W_HIGH("at_52w_high", "52W high"),
+    NEAR_52W_HIGH("near_52w_high", "Near 52W high"),
+    AT_52W_LOW("at_52w_low", "52W low"),
+    NEAR_52W_LOW("near_52w_low", "Near 52W low"),
+    FALL_FROM_HIGH("fall_from_52w_high", "Fallen 5%+"),
+    RISE_FROM_LOW("rise_from_52w_low", "Risen 5%+"),
+    PIVOT_BREAKOUT("pivot_breakout", "Pivot breakout"),
+    PIVOT_BREAKDOWN("pivot_breakdown", "Pivot breakdown"),
+    DAY_HIGH("day_high", "Day high"),
+    DAY_LOW("day_low", "Day low"),
+    BIG_UP("big_mover_up", "Up 5%+"),
+    BIG_DOWN("big_mover_down", "Down 5%+"),
 }
 
 private enum class SwingSetupFilter(val key: String, val title: String) {
@@ -132,9 +158,20 @@ fun ScannerScreen(
         .getOrDefault(ScannerModeChip.LONG_TERM)
     val setupFilter = runCatching { SwingSetupFilter.valueOf(setupFilterKey) }
         .getOrDefault(SwingSetupFilter.ALL)
+    var liveScanKey by rememberSaveable { mutableStateOf(LiveScanChip.UNUSUAL_VOLUME.name) }
+    val liveScanChip = runCatching { LiveScanChip.valueOf(liveScanKey) }
+        .getOrDefault(LiveScanChip.UNUSUAL_VOLUME)
+    val liveScans by viewModel.liveScanByMode.collectAsStateWithLifecycle()
+    val liveScanLoading by viewModel.liveScanLoading.collectAsStateWithLifecycle()
+    val liveScanError by viewModel.liveScanError.collectAsStateWithLifecycle()
+    val foScanPack by viewModel.foScanPack.collectAsStateWithLifecycle()
+    val foScanLoading by viewModel.foScanLoading.collectAsStateWithLifecycle()
+    val foPerformance by viewModel.foPerformance.collectAsStateWithLifecycle()
+    val foPerformanceLoading by viewModel.foPerformanceLoading.collectAsStateWithLifecycle()
     val payload = scannerByMode[selected.apiMode]
     val activeBoard = scannerBoards.active
     val canSaveBoard = selected != ScannerModeChip.FNO &&
+        selected != ScannerModeChip.LIVE &&
         scannerBoards.boards.size < ScannerBoards.MAX_BOARDS
 
     LaunchedEffect(Unit) {
@@ -152,8 +189,18 @@ fun ScannerScreen(
     }
 
     LaunchedEffect(selected) {
-        if (selected != ScannerModeChip.FNO) {
-            viewModel.loadMarketScanner(selected.apiMode)
+        when (selected) {
+            ScannerModeChip.FNO -> {
+                viewModel.loadFoScans()
+                viewModel.loadFoPerformance()
+            }
+            ScannerModeChip.LIVE -> viewModel.loadLiveScans(liveScanChip.apiMode)
+            else -> viewModel.loadMarketScanner(selected.apiMode)
+        }
+    }
+    LaunchedEffect(selected, liveScanChip) {
+        if (selected == ScannerModeChip.LIVE) {
+            viewModel.loadLiveScans(liveScanChip.apiMode)
         }
     }
 
@@ -189,11 +236,17 @@ fun ScannerScreen(
                 }
                 IconButton(
                     onClick = {
-                        if (selected != ScannerModeChip.FNO) {
-                            viewModel.loadMarketScanner(selected.apiMode, force = true)
+                        when (selected) {
+                            ScannerModeChip.FNO -> viewModel.loadFoScans(force = true)
+                            ScannerModeChip.LIVE -> viewModel.loadLiveScans(liveScanChip.apiMode, force = true)
+                            else -> viewModel.loadMarketScanner(selected.apiMode, force = true)
                         }
                     },
-                    enabled = !loading && selected != ScannerModeChip.FNO,
+                    enabled = when (selected) {
+                        ScannerModeChip.FNO -> !foScanLoading
+                        ScannerModeChip.LIVE -> !liveScanLoading
+                        else -> !loading
+                    },
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = "Refresh", tint = theme.primary)
                 }
@@ -228,7 +281,9 @@ fun ScannerScreen(
             }
         }
 
-        if (selected != ScannerModeChip.FNO || scannerBoards.boards.isNotEmpty()) {
+        if (selected != ScannerModeChip.LIVE &&
+            (selected != ScannerModeChip.FNO || scannerBoards.boards.isNotEmpty())
+        ) {
             LazyRow(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -318,10 +373,37 @@ fun ScannerScreen(
 
         when {
             selected == ScannerModeChip.FNO -> {
-                FnoPaperHubCard(
+                FoScanBoard(
+                    pack = foScanPack,
+                    loading = foScanLoading,
+                    performance = foPerformance,
+                    performanceLoading = foPerformanceLoading,
+                    onRefresh = { viewModel.loadFoScans(force = true); viewModel.loadFoPerformance(force = true) },
                     onOpenOptionsGym = onOpenOptionsGym,
                     onOpenFuturesGym = onOpenFuturesGym,
                     onAskAi = onAskAi,
+                    onOpenSymbol = { symbol -> onOpenSymbol(ScannerRow(symbol = symbol)) },
+                )
+            }
+            selected == ScannerModeChip.LIVE -> {
+                LiveScanBoard(
+                    chips = LiveScanChip.entries.toList(),
+                    selectedChip = liveScanChip,
+                    payload = liveScans[liveScanChip.apiMode],
+                    loading = liveScanLoading && liveScans[liveScanChip.apiMode] == null,
+                    error = liveScanError,
+                    onSelectChip = { liveScanKey = it.name },
+                    onRetry = { viewModel.loadLiveScans(liveScanChip.apiMode, force = true) },
+                    onOpenSymbol = { row ->
+                        onOpenSymbol(
+                            ScannerRow(
+                                symbol = row.symbol,
+                                name = row.name,
+                                last = row.last,
+                                pctChange = row.pctChange,
+                            )
+                        )
+                    },
                 )
             }
             loading && payload == null -> {
@@ -576,58 +658,452 @@ private fun ScannerBoard.chipLabel(): String {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FnoPaperHubCard(
+private fun FoScanBoard(
+    pack: FoScanResponse?,
+    loading: Boolean,
+    performance: FoPerformanceResponse?,
+    performanceLoading: Boolean,
+    onRefresh: () -> Unit,
     onOpenOptionsGym: () -> Unit,
     onOpenFuturesGym: () -> Unit,
     onAskAi: (String) -> Unit,
+    onOpenSymbol: (String) -> Unit,
 ) {
     val theme = LocalAppTheme.current
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = byselCardColors(),
-            elevation = byselCardElevation(),
-            border = byselCardBorder(),
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Paper F&O practice", fontWeight = FontWeight.SemiBold, color = theme.text)
-                Text(
-                    "Educational only — not a live F&O ticket. Open Options or Futures to practise.",
-                    fontSize = 13.sp,
-                    color = theme.textSecondary,
-                    lineHeight = 18.sp,
-                )
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilledTonalButton(onClick = onOpenOptionsGym) {
-                        Text("Open Options", maxLines = 1)
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = byselCardColors(),
+                elevation = byselCardElevation(),
+                border = byselCardBorder(),
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Paper F&O practice", fontWeight = FontWeight.SemiBold, color = theme.text)
+                    Text(
+                        "Educational only — not a live F&O ticket. Open Options or Futures to practise.",
+                        fontSize = 13.sp,
+                        color = theme.textSecondary,
+                        lineHeight = 18.sp,
+                    )
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        FilledTonalButton(onClick = onOpenOptionsGym) {
+                            Text("Open Options", maxLines = 1)
+                        }
+                        OutlinedButton(onClick = onOpenFuturesGym) {
+                            Text("Open Futures", maxLines = 1)
+                        }
                     }
-                    OutlinedButton(onClick = onOpenFuturesGym) {
-                        Text("Open Futures", maxLines = 1)
+                    HabitLiteracyCatalog.fnoScannerLinks.forEach { link ->
+                        TextButton(
+                            onClick = { onAskAi(link.learnQuery) },
+                            contentPadding = PaddingValues(0.dp),
+                        ) {
+                            Text(
+                                text = "Learn: ${link.title}",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = theme.primary,
+                            )
+                        }
                     }
                 }
-                HabitLiteracyCatalog.fnoScannerLinks.forEach { link ->
-                    TextButton(
-                        onClick = { onAskAi(link.learnQuery) },
-                        contentPadding = PaddingValues(0.dp),
-                    ) {
+            }
+        }
+
+        item {
+            FoParticipationCard(pack = pack, loading = loading, onRefresh = onRefresh, onOpenSymbol = onOpenSymbol)
+        }
+
+        item {
+            FoTrackRecordCard(performance = performance, loading = performanceLoading, onRefresh = onRefresh)
+        }
+
+        pack?.education?.takeIf { it.isNotEmpty() }?.let { lines ->
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = byselCardColors(),
+                    elevation = byselCardElevation(),
+                    border = byselCardBorder(),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("How to read OI", fontWeight = FontWeight.SemiBold, color = theme.text)
+                        lines.forEach { line ->
+                            Text("• $line", fontSize = 12.sp, color = theme.textSecondary, lineHeight = 17.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FoParticipationCard(
+    pack: FoScanResponse?,
+    loading: Boolean,
+    onRefresh: () -> Unit,
+    onOpenSymbol: (String) -> Unit,
+) {
+    val theme = LocalAppTheme.current
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = byselCardColors(),
+        elevation = byselCardElevation(),
+        border = byselCardBorder(),
+        shape = RoundedCornerShape(14.dp),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("OI participation", fontWeight = FontWeight.SemiBold, color = theme.text)
+                    Text(
+                        "Futures build-up and index PCR from the exchange snapshot.",
+                        fontSize = 12.sp,
+                        color = theme.textSecondary,
+                    )
+                }
+                IconButton(onClick = onRefresh, enabled = !loading) {
+                    Icon(Icons.Filled.Refresh, contentDescription = "Refresh OI", tint = theme.primary)
+                }
+            }
+            when {
+                loading && pack == null -> {
+                    CircularProgressIndicator(
+                        color = theme.primary,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                pack == null || (pack.indices.isEmpty() && pack.stocks.isEmpty()) -> {
+                    Text(
+                        pack?.notes?.lastOrNull()
+                            ?: "The exchange OI snapshot did not load. Nothing is filled in — retry when the feed answers.",
+                        fontSize = 12.sp,
+                        color = theme.textSecondary,
+                    )
+                }
+                else -> {
+                    pack.indices.forEach { row -> FoScanRowLine(row, onOpenSymbol) }
+                    if (pack.stocks.isNotEmpty()) {
                         Text(
-                            text = "Learn: ${link.title}",
-                            fontSize = 13.sp,
+                            "Top stock futures by OI change",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = theme.primary,
+                            color = theme.text,
+                        )
+                        pack.stocks.take(8).forEach { row -> FoScanRowLine(row, onOpenSymbol) }
+                    }
+                    pack.pcr.filter { it.pcr != null }.forEach { p ->
+                        Text(
+                            "${p.symbol} PCR ${p.pcr} — ${p.label}",
+                            fontSize = 12.sp,
+                            color = theme.textSecondary,
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FoScanRowLine(row: FoScanRow, onOpenSymbol: (String) -> Unit) {
+    val theme = LocalAppTheme.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onOpenSymbol(row.symbol) }
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(row.symbol, fontWeight = FontWeight.SemiBold, color = theme.text, fontSize = 14.sp)
+            if (row.buildUpLabel.isNotBlank()) {
+                Text(
+                    row.buildUpLabel,
+                    fontSize = 11.sp,
+                    color = theme.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(formatLast(row.last), fontSize = 13.sp, color = theme.text)
+            Text(
+                formatSignedPct(row.pctChange),
+                fontSize = 12.sp,
+                color = if (row.pctChange >= 0) theme.positive else theme.negative,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FoTrackRecordCard(
+    performance: FoPerformanceResponse?,
+    loading: Boolean,
+    onRefresh: () -> Unit,
+) {
+    val theme = LocalAppTheme.current
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = byselCardColors(),
+        elevation = byselCardElevation(),
+        border = byselCardBorder(),
+        shape = RoundedCornerShape(14.dp),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Your paper track record", fontWeight = FontWeight.SemiBold, color = theme.text)
+                    Text(
+                        "Realized P&L from closed paper option and future round trips.",
+                        fontSize = 12.sp,
+                        color = theme.textSecondary,
+                    )
+                }
+                IconButton(onClick = onRefresh, enabled = !loading) {
+                    Icon(Icons.Filled.Refresh, contentDescription = "Refresh track record", tint = theme.primary)
+                }
+            }
+            when {
+                loading && performance == null -> {
+                    CircularProgressIndicator(
+                        color = theme.primary,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                performance == null || performance.trades == 0 -> {
+                    Text(
+                        performance?.notes?.joinToString(" ")
+                            ?: "No closed paper F&O round trips yet.",
+                        fontSize = 12.sp,
+                        color = theme.textSecondary,
+                    )
+                }
+                else -> {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        TrackStat("Trades", "${performance.trades}")
+                        TrackStat("Win rate", "${performance.winRatePct}%")
+                        TrackStat("Realized", formatInr0(performance.realized))
+                        TrackStat("Avg win", formatInr0(performance.avgWin))
+                        TrackStat("Avg loss", formatInr0(performance.avgLoss))
+                        TrackStat("Max DD", formatInr0(performance.maxDrawdown))
+                        performance.winDaysPct?.let { TrackStat("Win days", "$it%") }
+                    }
+                    if (performance.curve.size >= 2) {
+                        FoEquityCurve(
+                            points = performance.curve.map { it.cumulative },
+                            positive = performance.realized >= 0,
+                        )
+                    }
+                    if (performance.recentTrades.isNotEmpty()) {
+                        Text(
+                            "Latest round trips",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = theme.text,
+                        )
+                        performance.recentTrades.take(5).forEach { trade ->
+                            Text(
+                                "${trade.symbol} · ${trade.direction} ${trade.qty} · ${formatInr2(trade.pnl)}",
+                                fontSize = 12.sp,
+                                color = if (trade.pnl >= 0) theme.positive else theme.negative,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    performance.notes.forEach { note ->
+                        Text(note, fontSize = 11.sp, color = theme.textSecondary, lineHeight = 15.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun formatInr0(value: Double): String = "₹${String.format(Locale.US, "%,.0f", value)}"
+private fun formatInr2(value: Double): String = "₹${String.format(Locale.US, "%,.2f", value)}"
+
+@Composable
+private fun TrackStat(label: String, value: String) {
+    val theme = LocalAppTheme.current
+    Column {
+        Text(label, fontSize = 10.sp, color = theme.textSecondary)
+        Text(value, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = theme.text)
+    }
+}
+
+/** Minimal cumulative P&L line — no chart library, matches the in-app chart language. */
+@Composable
+private fun FoEquityCurve(points: List<Double>, positive: Boolean) {
+    val theme = LocalAppTheme.current
+    val color = if (positive) theme.positive else theme.negative
+    val line = remember(points) {
+        val lo = points.min()
+        val hi = points.max()
+        val span = (hi - lo).takeIf { it > 0.0 } ?: 1.0
+        points.map { ((it - lo) / span).toFloat().coerceIn(0f, 1f) }
+    }
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(72.dp),
+    ) {
+        if (line.size < 2) return@Canvas
+        val step = size.width / (line.size - 1)
+        var prev: Offset? = null
+        line.forEachIndexed { index, norm ->
+            val point = Offset(index * step, size.height * (1f - norm))
+            prev?.let { drawLine(color, it, point, strokeWidth = 4f) }
+            prev = point
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LiveScanBoard(
+    chips: List<LiveScanChip>,
+    selectedChip: LiveScanChip,
+    payload: LiveScanResponse?,
+    loading: Boolean,
+    error: String?,
+    onSelectChip: (LiveScanChip) -> Unit,
+    onRetry: () -> Unit,
+    onOpenSymbol: (LiveScanRow) -> Unit,
+) {
+    val theme = LocalAppTheme.current
+    Column(modifier = Modifier.fillMaxSize()) {
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .exclusiveHorizontalScroll()
+                .padding(horizontal = 12.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            items(chips, key = { it.name }) { chip ->
+                CompactFilterChip(
+                    selected = chip == selectedChip,
+                    onClick = { onSelectChip(chip) },
+                    label = chip.title,
+                )
+            }
+        }
+        when {
+            loading && payload == null -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = theme.primary)
+                }
+            }
+            error != null && payload == null -> {
+                Column(modifier = Modifier.padding(24.dp)) {
+                    Text(error, color = theme.text)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    FilledTonalButton(onClick = onRetry) {
+                        Text("Retry")
+                    }
+                }
+            }
+            payload == null -> {}
+            else -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    item {
+                        Text(payload.label, fontWeight = FontWeight.SemiBold, color = theme.text)
+                    }
+                    payload.education.forEach { line ->
+                        item(key = "edu_$line") {
+                            Text(
+                                line,
+                                fontSize = 12.sp,
+                                color = theme.textSecondary,
+                                lineHeight = 17.sp,
+                            )
+                        }
+                    }
+                    if (payload.rows.isEmpty()) {
+                        item(key = "empty") {
+                            Text(
+                                "No names matched this scan in the current snapshot.",
+                                fontSize = 12.sp,
+                                color = theme.textSecondary,
+                            )
+                        }
+                    }
+                    items(payload.rows, key = { "${it.symbol}:${it.detail}" }) { row ->
+                        LiveScanRowCard(row = row, onClick = { onOpenSymbol(row) })
+                    }
+                    payload.notes.forEachIndexed { index, note ->
+                        item(key = "note_$index") {
+                            Text(note, fontSize = 11.sp, color = theme.textSecondary, lineHeight = 15.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LiveScanRowCard(row: LiveScanRow, onClick: () -> Unit) {
+    val theme = LocalAppTheme.current
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        colors = byselCardColors(),
+        elevation = byselCardElevation(),
+        border = byselCardBorder(),
+        shape = RoundedCornerShape(14.dp),
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(row.symbol, fontWeight = FontWeight.SemiBold, color = theme.text)
+                    if (row.name.isNotBlank()) {
+                        Text(
+                            row.name,
+                            fontSize = 12.sp,
+                            color = theme.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(formatLast(row.last), fontSize = 13.sp, color = theme.text)
+                    Text(
+                        formatSignedPct(row.pctChange),
+                        fontSize = 13.sp,
+                        color = if (row.pctChange >= 0) theme.positive else theme.negative,
+                    )
+                }
+            }
+            if (row.detail.isNotBlank()) {
+                Text(row.detail, fontSize = 12.sp, color = theme.textSecondary, maxLines = 2)
             }
         }
     }
@@ -1076,7 +1552,7 @@ private fun ScannerRow.tabFacts(mode: ScannerModeChip): List<String> {
             "RSI ${formatFact(metrics.rsi, 0)}",
             "PE ${formatFact(metrics.pe)}",
         )
-        ScannerModeChip.FNO -> emptyList()
+        ScannerModeChip.LIVE, ScannerModeChip.FNO -> emptyList()
     }
 }
 

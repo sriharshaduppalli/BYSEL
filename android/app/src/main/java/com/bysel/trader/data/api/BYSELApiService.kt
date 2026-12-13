@@ -420,6 +420,21 @@ interface BYSELApiService {
     @GET("/market/scanner/xray/{symbol}")
     suspend fun getScannerXray(@Path("symbol") symbol: String): ScannerRow
 
+    @GET("/market/scanner/live")
+    suspend fun getLiveScans(
+        @Query("mode") mode: String,
+        @Query("limit") limit: Int = 20,
+        @Query("forceRefresh") forceRefresh: Boolean = false,
+    ): LiveScanResponse
+
+    @GET("/market/scanner/fo")
+    suspend fun getFoScans(
+        @Query("forceRefresh") forceRefresh: Boolean = false,
+    ): FoScanResponse
+
+    @GET("/portfolio/fno/performance")
+    suspend fun getFoPerformance(): FoPerformanceResponse
+
     @GET("/market/scanner/history/{symbol}")
     suspend fun getScannerScoreHistory(
         @Path("symbol") symbol: String,

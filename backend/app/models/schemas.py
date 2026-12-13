@@ -895,6 +895,94 @@ class ScoreHistoryPoint(BaseModel):
     momentum: Optional[int] = None
 
 
+class LiveScanRow(BaseModel):
+    symbol: str
+    name: str = ""
+    last: float = 0.0
+    pctChange: float = 0.0
+    detail: str = ""
+    scanValue: Optional[float] = None
+    volume: Optional[int] = None
+    avgVolume: Optional[int] = None
+
+
+class LiveScanResponse(BaseModel):
+    mode: str
+    label: str = ""
+    generatedAt: str = ""
+    universeSize: int = 0
+    quotedCount: int = 0
+    rows: List[LiveScanRow] = []
+    cached: bool = False
+    notes: List[str] = []
+    education: List[str] = []
+
+
+class FoScanRow(BaseModel):
+    symbol: str
+    contractSymbol: str = ""
+    expiry: str = ""
+    last: float = 0.0
+    pctChange: float = 0.0
+    basis: Optional[float] = None
+    oi: Optional[int] = None
+    oiChange: Optional[int] = None
+    buildUp: str = ""
+    buildUpLabel: str = ""
+    source: str = "missing"
+
+
+class FoPcrRow(BaseModel):
+    symbol: str
+    pcr: Optional[float] = None
+    label: str = ""
+    source: str = "missing"
+
+
+class FoScanResponse(BaseModel):
+    generatedAt: str = ""
+    indices: List[FoScanRow] = []
+    stocks: List[FoScanRow] = []
+    pcr: List[FoPcrRow] = []
+    cached: bool = False
+    notes: List[str] = []
+    education: List[str] = []
+
+
+class FoPerformancePoint(BaseModel):
+    date: str = ""
+    realized: float = 0.0
+    cumulative: float = 0.0
+
+
+class FoTradeRow(BaseModel):
+    symbol: str
+    qty: int = 0
+    entryPrice: float = 0.0
+    exitPrice: float = 0.0
+    pnl: float = 0.0
+    direction: str = "LONG"
+    openedAt: Optional[str] = None
+    closedAt: Optional[str] = None
+
+
+class FoPerformanceResponse(BaseModel):
+    generatedAt: str = ""
+    trades: int = 0
+    wins: int = 0
+    losses: int = 0
+    winRatePct: float = 0.0
+    realized: float = 0.0
+    avgWin: float = 0.0
+    avgLoss: float = 0.0
+    maxDrawdown: float = 0.0
+    winDaysPct: Optional[float] = None
+    openPositions: int = 0
+    curve: List[FoPerformancePoint] = []
+    recentTrades: List[FoTradeRow] = []
+    notes: List[str] = []
+
+
 class ScoreHistoryResponse(BaseModel):
     symbol: str
     days: int = 90

@@ -1448,6 +1448,94 @@ data class ScoreHistoryResponse(
     @SerializedName("note") val note: String = "",
 )
 
+data class LiveScanRow(
+    @SerializedName("symbol") val symbol: String = "",
+    @SerializedName("name") val name: String = "",
+    @SerializedName("last") val last: Double = 0.0,
+    @SerializedName("pctChange") val pctChange: Double = 0.0,
+    @SerializedName("detail") val detail: String = "",
+    @SerializedName("scanValue") val scanValue: Double? = null,
+    @SerializedName("volume") val volume: Long? = null,
+    @SerializedName("avgVolume") val avgVolume: Long? = null,
+)
+
+data class LiveScanResponse(
+    @SerializedName("mode") val mode: String = "",
+    @SerializedName("label") val label: String = "",
+    @SerializedName("generatedAt") val generatedAt: String = "",
+    @SerializedName("universeSize") val universeSize: Int = 0,
+    @SerializedName("quotedCount") val quotedCount: Int = 0,
+    @SerializedName("rows") val rows: List<LiveScanRow> = emptyList(),
+    @SerializedName("cached") val cached: Boolean = false,
+    @SerializedName("notes") val notes: List<String> = emptyList(),
+    @SerializedName("education") val education: List<String> = emptyList(),
+)
+
+data class FoScanRow(
+    @SerializedName("symbol") val symbol: String = "",
+    @SerializedName("contractSymbol") val contractSymbol: String = "",
+    @SerializedName("expiry") val expiry: String = "",
+    @SerializedName("last") val last: Double = 0.0,
+    @SerializedName("pctChange") val pctChange: Double = 0.0,
+    @SerializedName("basis") val basis: Double? = null,
+    @SerializedName("oi") val oi: Long? = null,
+    @SerializedName("oiChange") val oiChange: Long? = null,
+    @SerializedName("buildUp") val buildUp: String = "",
+    @SerializedName("buildUpLabel") val buildUpLabel: String = "",
+    @SerializedName("source") val source: String = "missing",
+)
+
+data class FoPcrRow(
+    @SerializedName("symbol") val symbol: String = "",
+    @SerializedName("pcr") val pcr: Double? = null,
+    @SerializedName("label") val label: String = "",
+    @SerializedName("source") val source: String = "missing",
+)
+
+data class FoScanResponse(
+    @SerializedName("generatedAt") val generatedAt: String = "",
+    @SerializedName("indices") val indices: List<FoScanRow> = emptyList(),
+    @SerializedName("stocks") val stocks: List<FoScanRow> = emptyList(),
+    @SerializedName("pcr") val pcr: List<FoPcrRow> = emptyList(),
+    @SerializedName("cached") val cached: Boolean = false,
+    @SerializedName("notes") val notes: List<String> = emptyList(),
+    @SerializedName("education") val education: List<String> = emptyList(),
+)
+
+data class FoPerformancePoint(
+    @SerializedName("date") val date: String = "",
+    @SerializedName("realized") val realized: Double = 0.0,
+    @SerializedName("cumulative") val cumulative: Double = 0.0,
+)
+
+data class FoTradeRow(
+    @SerializedName("symbol") val symbol: String = "",
+    @SerializedName("qty") val qty: Int = 0,
+    @SerializedName("entryPrice") val entryPrice: Double = 0.0,
+    @SerializedName("exitPrice") val exitPrice: Double = 0.0,
+    @SerializedName("pnl") val pnl: Double = 0.0,
+    @SerializedName("direction") val direction: String = "LONG",
+    @SerializedName("openedAt") val openedAt: String? = null,
+    @SerializedName("closedAt") val closedAt: String? = null,
+)
+
+data class FoPerformanceResponse(
+    @SerializedName("generatedAt") val generatedAt: String = "",
+    @SerializedName("trades") val trades: Int = 0,
+    @SerializedName("wins") val wins: Int = 0,
+    @SerializedName("losses") val losses: Int = 0,
+    @SerializedName("winRatePct") val winRatePct: Double = 0.0,
+    @SerializedName("realized") val realized: Double = 0.0,
+    @SerializedName("avgWin") val avgWin: Double = 0.0,
+    @SerializedName("avgLoss") val avgLoss: Double = 0.0,
+    @SerializedName("maxDrawdown") val maxDrawdown: Double = 0.0,
+    @SerializedName("winDaysPct") val winDaysPct: Double? = null,
+    @SerializedName("openPositions") val openPositions: Int = 0,
+    @SerializedName("curve") val curve: List<FoPerformancePoint> = emptyList(),
+    @SerializedName("recentTrades") val recentTrades: List<FoTradeRow> = emptyList(),
+    @SerializedName("notes") val notes: List<String> = emptyList(),
+)
+
 data class ScannerResponse(
     @SerializedName("mode") val mode: String = "long_term",
     @SerializedName("generatedAt") val generatedAt: String = "",

@@ -922,6 +922,40 @@ open class TradingRepository(private val database: BYSELDatabase) {
         }
     }
 
+    suspend fun getLiveScans(
+        mode: String,
+        limit: Int = 20,
+        forceRefresh: Boolean = false,
+    ): Result<LiveScanResponse> {
+        return try {
+            Result.Success(apiService.getLiveScans(mode = mode, limit = limit, forceRefresh = forceRefresh))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.Error(e.message.orEmpty().ifBlank { "Live scans unavailable. Retry in a moment." })
+        }
+    }
+
+    suspend fun getFoScans(forceRefresh: Boolean = false): Result<FoScanResponse> {
+        return try {
+            Result.Success(apiService.getFoScans(forceRefresh = forceRefresh))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.Error(e.message.orEmpty().ifBlank { "F&O scans unavailable. Retry in a moment." })
+        }
+    }
+
+    suspend fun getFoPerformance(): Result<FoPerformanceResponse> {
+        return try {
+            Result.Success(apiService.getFoPerformance())
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.Error(e.message.orEmpty().ifBlank { "Track record unavailable. Retry in a moment." })
+        }
+    }
+
     suspend fun getScannerXray(symbol: String): Result<ScannerRow> {
         return try {
             val key = normalizeSymbol(symbol)

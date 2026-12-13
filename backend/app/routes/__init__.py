@@ -85,6 +85,14 @@ from ..models.schemas import (
     ScannerResponse,
     ScannerRow,
     ScoreHistoryResponse,
+    LiveScanResponse,
+    LiveScanRow,
+    FoScanResponse,
+    FoScanRow,
+    FoPcrRow,
+    FoPerformanceResponse,
+    FoPerformancePoint,
+    FoTradeRow,
     SipPlanUpdateRequest, IPOApplicationRequest, IPOApplicationResponse, IPOApplication, ETFInstrument,
     AdvancedOrderResponse,
     TriggerOrderSummary,
@@ -135,6 +143,7 @@ from ..ai_engine import (
 from ..portfolio_scorer import calculate_portfolio_health
 from ..market_heatmap import SECTOR_STOCKS, get_market_heatmap, get_sector_detail
 from ..market_scanner import SCANNER_MODES, get_market_scanner, get_score_history, get_symbol_xray
+from ..live_scans import LIVE_SCAN_MODES, get_fo_scan_pack, get_live_scans
 from ..ipo_calendar import is_practice_demo, refresh_ipo_calendar
 
 router = APIRouter()
@@ -3951,6 +3960,52 @@ async def market_scanner_history_endpoint(
     """Daily BYSEL Score snapshots for 30/90-day history. Empty until snapshots exist."""
     window = 30 if days <= 30 else 90
     return await asyncio.to_thread(get_score_history, symbol, window)
+
+
+@router.get("/market/scanner/live", response_model=LiveScanResponse)
+async def live_scans_endpoint(
+    mode: str = Query("unusual_volume", description="One of the LIVE_SCAN_MODES"),
+    limit: int = Query(20, ge=5, le=50),
+    forceRefresh: bool = Query(False),
+):
+    """ScanX-style live scans over the delayed quote snapshot.
+
+    52-week extremes, day extremes, unusual volume, big movers, and previous
+    session pivot breakouts. Quote scans share one snapshot; pivot scans fetch
+    5-day history per symbol with their own cache.
+    """
+    try:
+        return await asyncio.to_thread(get_live_scans, mode, limit, forceRefresh)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/market/scanner/fo", response_model=FoScanResponse)
+async def fo_scans_endpoint(forceRefresh: bool = Query(False)):
+    """F&O participation scans: futures OI build-up classes, basis, index PCR.
+
+    Reads the NSE snapshot when the exchange answers; stays honestly empty
+    when NSE blocks the request instead of showing synthetic OI.
+    """
+    return await asyncio.to_thread(get_fo_scan_pack, forceRefresh)
+
+
+@router.get("/portfolio/fno/performance", response_model=FoPerformanceResponse)
+async def fo_performance_endpoint(user=Depends(get_current_user)):
+    """The learner's paper F&O track record: FIFO round trips, win rate, curve."""
+    from ..fo_performance import build_fo_performance
+
+    def _build() -> FoPerformanceResponse:
+        from ..database.db import SessionLocal
+
+        db = SessionLocal()
+        try:
+            payload = build_fo_performance(db, user.id)
+        finally:
+            db.close()
+        return payload
+
+    return await asyncio.to_thread(_build)
 
 
 # ==================== PHASE 1: MUTUAL FUNDS & SIP ====================

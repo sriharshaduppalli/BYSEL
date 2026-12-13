@@ -402,6 +402,23 @@ class TradingViewModel(
     val customScannerFilters: StateFlow<CustomScannerFilters> = _customScannerFilters.asStateFlow()
     private val _scannerBoards = MutableStateFlow(ScannerBoardShelf())
     val scannerBoards: StateFlow<ScannerBoardShelf> = _scannerBoards.asStateFlow()
+
+    /** Live scans (ScanX-style): mode → payload, plus the F&O OI pack and track record. */
+    private val _liveScanByMode = MutableStateFlow<Map<String, LiveScanResponse>>(emptyMap())
+    val liveScanByMode: StateFlow<Map<String, LiveScanResponse>> = _liveScanByMode.asStateFlow()
+    private val _liveScanLoading = MutableStateFlow(false)
+    val liveScanLoading: StateFlow<Boolean> = _liveScanLoading.asStateFlow()
+    private val _liveScanError = MutableStateFlow<String?>(null)
+    val liveScanError: StateFlow<String?> = _liveScanError.asStateFlow()
+    private val _foScanPack = MutableStateFlow<FoScanResponse?>(null)
+    val foScanPack: StateFlow<FoScanResponse?> = _foScanPack.asStateFlow()
+    private val _foScanLoading = MutableStateFlow(false)
+    val foScanLoading: StateFlow<Boolean> = _foScanLoading.asStateFlow()
+    private val _foPerformance = MutableStateFlow<FoPerformanceResponse?>(null)
+    val foPerformance: StateFlow<FoPerformanceResponse?> = _foPerformance.asStateFlow()
+    private val _foPerformanceLoading = MutableStateFlow(false)
+    val foPerformanceLoading: StateFlow<Boolean> = _foPerformanceLoading.asStateFlow()
+    private val liveScanFetchedAt = mutableMapOf<String, Long>()
     private var customFiltersLoaded = false
     private var scannerBoardsLoaded = false
     private var lastScannerRefreshAt = 0L
@@ -4065,8 +4082,7 @@ class TradingViewModel(
         }
     }
 
-    fun loadMarketScanner(mode: String = "long_term", force: Boolean = false) {
-        val normalized = normalizeScannerMode(mode)
+    fun loadMarketScanner(mode: String = "long_term", force: Boolean = false) {        val normalized = normalizeScannerMode(mode)
         lastScannerMode = normalized
         val cached = _scannerByMode.value[normalized]
         if (cached != null) {
@@ -4128,6 +4144,75 @@ class TradingViewModel(
                 if (visible && lastScannerMode == mode) {
                     _scannerLoading.value = false
                 }
+            }
+        }
+    }
+
+    /** Client TTL for a live-scan payload; the server caches harder than this. */
+    private val LIVE_SCAN_CLIENT_TTL_MS = 3 * 60_000L
+
+    fun loadLiveScans(mode: String, force: Boolean = false) {
+        val normalized = mode.trim().lowercase()
+        val cached = _liveScanByMode.value[normalized]
+        if (cached != null) _liveScanError.value = null
+        val fetchedAt = liveScanFetchedAt[normalized] ?: 0L
+        val fresh = !force && cached != null &&
+            (System.currentTimeMillis() - fetchedAt) < LIVE_SCAN_CLIENT_TTL_MS
+        if (fresh) return
+        viewModelScope.launch {
+            _liveScanLoading.value = true
+            _liveScanError.value = null
+            try {
+                when (val result = repository.getLiveScans(mode = normalized, forceRefresh = force)) {
+                    is Result.Success -> {
+                        _liveScanByMode.value = _liveScanByMode.value + (normalized to result.data)
+                        liveScanFetchedAt[normalized] = System.currentTimeMillis()
+                    }
+                    is Result.Error -> {
+                        if (_liveScanByMode.value[normalized] == null) {
+                            _liveScanError.value = result.message ?: "Live scans unavailable"
+                        }
+                    }
+                    else -> {}
+                }
+            } finally {
+                _liveScanLoading.value = false
+            }
+        }
+    }
+
+    fun loadFoScans(force: Boolean = false) {
+        if (_foScanLoading.value) return
+        viewModelScope.launch {
+            _foScanLoading.value = true
+            try {
+                when (val result = repository.getFoScans(forceRefresh = force)) {
+                    is Result.Success -> _foScanPack.value = result.data
+                    is Result.Error -> {
+                        if (_foScanPack.value == null && result.message != null) {
+                            _liveScanError.value = result.message
+                        }
+                    }
+                    else -> {}
+                }
+            } finally {
+                _foScanLoading.value = false
+            }
+        }
+    }
+
+    fun loadFoPerformance(force: Boolean = false) {
+        if (_foPerformanceLoading.value) return
+        if (!force && _foPerformance.value != null) return
+        viewModelScope.launch {
+            _foPerformanceLoading.value = true
+            try {
+                when (val result = repository.getFoPerformance()) {
+                    is Result.Success -> _foPerformance.value = result.data
+                    else -> {}
+                }
+            } finally {
+                _foPerformanceLoading.value = false
             }
         }
     }
