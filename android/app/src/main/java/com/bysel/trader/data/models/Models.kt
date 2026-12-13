@@ -1461,6 +1461,57 @@ data class LiveScanRow(
     @SerializedName("side") val side: String? = null,
 )
 
+data class ScreenFilterModel(
+    @SerializedName("field") val field: String = "",
+    @SerializedName("op") val op: String = "gte",
+    @SerializedName("value") val value: Double? = null,
+    @SerializedName("value2") val value2: Double? = null,
+)
+
+data class ScreenDefinitionModel(
+    @SerializedName("name") val name: String = "",
+    @SerializedName("filters") val filters: List<ScreenFilterModel> = emptyList(),
+    @SerializedName("sortField") val sortField: String = "byselScore",
+    @SerializedName("sortDir") val sortDir: String = "desc",
+    @SerializedName("limit") val limit: Int = 20,
+)
+
+data class SavedScreenModel(
+    @SerializedName("id") val id: Int = 0,
+    @SerializedName("name") val name: String = "",
+    @SerializedName("definition") val definition: ScreenDefinitionModel = ScreenDefinitionModel(),
+)
+
+data class StarterScreenModel(
+    @SerializedName("name") val name: String = "",
+    @SerializedName("definition") val definition: ScreenDefinitionModel = ScreenDefinitionModel(),
+    @SerializedName("education") val education: String = "",
+)
+
+data class CustomScreenRunResponse(
+    @SerializedName("generatedAt") val generatedAt: String = "",
+    @SerializedName("rows") val rows: List<ScannerRow> = emptyList(),
+    @SerializedName("matched") val matched: Int = 0,
+    @SerializedName("scanned") val scanned: Int = 0,
+    @SerializedName("excludedMissingData") val excludedMissingData: Int = 0,
+    @SerializedName("universeSize") val universeSize: Int = 0,
+    @SerializedName("sortField") val sortField: String = "",
+    @SerializedName("sortDir") val sortDir: String = "",
+    @SerializedName("cached") val cached: Boolean = false,
+    @SerializedName("notes") val notes: List<String> = emptyList(),
+    @SerializedName("education") val education: List<String> = emptyList(),
+)
+
+data class ScreensMetaResponse(
+    @SerializedName("fields") val fields: Map<String, ScreenFieldInfo> = emptyMap(),
+    @SerializedName("starters") val starters: List<StarterScreenModel> = emptyList(),
+)
+
+data class ScreenFieldInfo(
+    @SerializedName("label") val label: String = "",
+    @SerializedName("hint") val hint: String = "",
+)
+
 data class LiveScanResponse(
     @SerializedName("mode") val mode: String = "",
     @SerializedName("label") val label: String = "",

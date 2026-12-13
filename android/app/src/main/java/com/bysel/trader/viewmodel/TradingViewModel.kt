@@ -4236,6 +4236,107 @@ class TradingViewModel(
         }
     }
 
+    // ---- Custom market screens (build / save / run) ----
+    private val _screensMeta = MutableStateFlow<ScreensMetaResponse?>(null)
+    val screensMeta: StateFlow<ScreensMetaResponse?> = _screensMeta.asStateFlow()
+    private val _savedScreens = MutableStateFlow<List<SavedScreenModel>>(emptyList())
+    val savedScreens: StateFlow<List<SavedScreenModel>> = _savedScreens.asStateFlow()
+    private val _savedScreensLoaded = MutableStateFlow(false)
+    val savedScreensLoaded: StateFlow<Boolean> = _savedScreensLoaded.asStateFlow()
+    private val _screenRun = MutableStateFlow<CustomScreenRunResponse?>(null)
+    val screenRun: StateFlow<CustomScreenRunResponse?> = _screenRun.asStateFlow()
+    private val _screenRunLoading = MutableStateFlow(false)
+    val screenRunLoading: StateFlow<Boolean> = _screenRunLoading.asStateFlow()
+    private val _screenMessage = MutableStateFlow<String?>(null)
+    val screenMessage: StateFlow<String?> = _screenMessage.asStateFlow()
+
+    fun loadScreensMeta() {
+        if (_screensMeta.value != null) return
+        viewModelScope.launch {
+            when (val result = repository.getScreensMeta()) {
+                is Result.Success -> _screensMeta.value = result.data
+                else -> {}
+            }
+        }
+    }
+
+    fun loadSavedScreens(force: Boolean = false) {
+        if (!force && _savedScreensLoaded.value) return
+        viewModelScope.launch {
+            when (val result = repository.getSavedScreens()) {
+                is Result.Success -> {
+                    _savedScreens.value = result.data
+                    _savedScreensLoaded.value = true
+                }
+                is Result.Error -> {
+                    // 401/unreachable — saving stays available once signed in.
+                    _screenMessage.value = result.message
+                }
+                else -> {}
+            }
+        }
+    }
+
+    fun runCustomScreen(definition: ScreenDefinitionModel) {
+        if (_screenRunLoading.value) return
+        if (definition.filters.isEmpty()) {
+            _screenMessage.value = "Add at least one filter before running the screen."
+            return
+        }
+        viewModelScope.launch {
+            _screenRunLoading.value = true
+            _screenMessage.value = null
+            try {
+                when (val result = repository.runCustomScreen(definition)) {
+                    is Result.Success -> _screenRun.value = result.data
+                    is Result.Error -> _screenMessage.value = result.message
+                    else -> {}
+                }
+            } finally {
+                _screenRunLoading.value = false
+            }
+        }
+    }
+
+    fun saveCustomScreen(definition: ScreenDefinitionModel, onSaved: (Boolean) -> Unit) {
+        if (definition.filters.isEmpty()) {
+            _screenMessage.value = "Nothing to save yet — add filters first."
+            onSaved(false)
+            return
+        }
+        viewModelScope.launch {
+            when (val result = repository.saveCustomScreen(definition)) {
+                is Result.Success -> {
+                    _savedScreens.value = _savedScreens.value + result.data
+                    _savedScreensLoaded.value = true
+                    _screenMessage.value = "Saved \"${result.data.name}\"."
+                    onSaved(true)
+                }
+                is Result.Error -> {
+                    _screenMessage.value = result.message
+                    onSaved(false)
+                }
+                else -> onSaved(false)
+            }
+        }
+    }
+
+    fun deleteSavedScreen(screenId: Int) {
+        viewModelScope.launch {
+            when (val result = repository.deleteCustomScreen(screenId)) {
+                is Result.Success -> {
+                    _savedScreens.value = _savedScreens.value.filterNot { it.id == screenId }
+                    if (_screenRun.value == null) return@launch
+                }
+                else -> {}
+            }
+        }
+    }
+
+    fun clearScreenMessage() {
+        _screenMessage.value = null
+    }
+
     private fun rememberScannerPayloads(payload: ScannerResponse, fallbackMode: String) {
         val now = System.currentTimeMillis()
         val next = _scannerByMode.value.toMutableMap()

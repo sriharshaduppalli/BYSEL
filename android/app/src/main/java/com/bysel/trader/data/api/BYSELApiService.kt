@@ -435,6 +435,21 @@ interface BYSELApiService {
     @GET("/portfolio/fno/performance")
     suspend fun getFoPerformance(): FoPerformanceResponse
 
+    @GET("/market/screens/meta")
+    suspend fun getScreensMeta(): ScreensMetaResponse
+
+    @POST("/market/screens/run")
+    suspend fun runCustomScreen(@Body definition: ScreenDefinitionModel): CustomScreenRunResponse
+
+    @GET("/market/screens")
+    suspend fun getSavedScreens(): List<SavedScreenModel>
+
+    @POST("/market/screens")
+    suspend fun saveCustomScreen(@Body definition: ScreenDefinitionModel): SavedScreenModel
+
+    @DELETE("/market/screens/{screenId}")
+    suspend fun deleteCustomScreen(@Path("screenId") screenId: Int): Map<String, Boolean>
+
     @GET("/market/scanner/history/{symbol}")
     suspend fun getScannerScoreHistory(
         @Path("symbol") symbol: String,

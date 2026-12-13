@@ -50,6 +50,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.animation.AnimatedVisibility
@@ -82,6 +84,10 @@ import com.bysel.trader.data.models.LiveScanRow
 import com.bysel.trader.data.models.FoScanResponse
 import com.bysel.trader.data.models.FoScanRow
 import com.bysel.trader.data.models.FoPerformanceResponse
+import com.bysel.trader.data.models.ScreenFilterModel
+import com.bysel.trader.data.models.ScreenDefinitionModel
+import com.bysel.trader.data.models.SavedScreenModel
+import com.bysel.trader.data.models.ScreensMetaResponse
 import com.bysel.trader.ui.components.CompactFilterChip
 import com.bysel.trader.ui.components.HabitLiteracyCatalog
 import com.bysel.trader.ui.components.exclusiveHorizontalScroll
@@ -103,6 +109,7 @@ private enum class ScannerModeChip(val apiMode: String, val title: String) {
     VALUE("value", "Value"),
     QUALITY_SCREEN("quality_screen", "Quality screen"),
     CUSTOM("custom", "Custom"),
+    SCREENS("screens", "My screens"),
     LIVE("live", "Live scans"),
     FNO("fno", "F&O"),
 }
@@ -181,6 +188,7 @@ fun ScannerScreen(
     val activeBoard = scannerBoards.active
     val canSaveBoard = selected != ScannerModeChip.FNO &&
         selected != ScannerModeChip.LIVE &&
+        selected != ScannerModeChip.SCREENS &&
         scannerBoards.boards.size < ScannerBoards.MAX_BOARDS
 
     LaunchedEffect(Unit) {
@@ -204,6 +212,10 @@ fun ScannerScreen(
                 viewModel.loadFoPerformance()
             }
             ScannerModeChip.LIVE -> viewModel.loadLiveScans(liveScanChip.apiMode)
+            ScannerModeChip.SCREENS -> {
+                viewModel.loadScreensMeta()
+                viewModel.loadSavedScreens()
+            }
             else -> viewModel.loadMarketScanner(selected.apiMode)
         }
     }
@@ -291,6 +303,7 @@ fun ScannerScreen(
         }
 
         if (selected != ScannerModeChip.LIVE &&
+            selected != ScannerModeChip.SCREENS &&
             (selected != ScannerModeChip.FNO || scannerBoards.boards.isNotEmpty())
         ) {
             LazyRow(
@@ -393,6 +406,12 @@ fun ScannerScreen(
                     onAskAi = onAskAi,
                     onOpenSymbol = { symbol -> onOpenSymbol(ScannerRow(symbol = symbol)) },
                     onPracticeFutures = onPracticeFutures,
+                )
+            }
+            selected == ScannerModeChip.SCREENS -> {
+                CustomScreensBoard(
+                    viewModel = viewModel,
+                    onOpenSymbol = onOpenSymbol,
                 )
             }
             selected == ScannerModeChip.LIVE -> {
@@ -1156,6 +1175,363 @@ private fun LiveScanRowCard(row: LiveScanRow, onClick: () -> Unit, onPractice: (
     }
 }
 
+private val SCREEN_FIELD_ORDER = listOf(
+    "byselScore", "pctChange", "volumeRatio", "pe", "peg", "roe", "roce",
+    "debtToEquity", "dividendYield", "marketCap", "priceToSales", "evEbitda",
+    "revenueGrowth", "earningsGrowth", "marginPct", "pledge", "rsi", "last",
+)
+
+private val SCREEN_OPS = listOf(
+    "gte" to "≥", "lte" to "≤", "gt" to ">", "lt" to "<", "between" to "between",
+)
+
+@Composable
+private fun CustomScreensBoard(
+    viewModel: TradingViewModel,
+    onOpenSymbol: (ScannerRow) -> Unit,
+) {
+    val theme = LocalAppTheme.current
+    val meta by viewModel.screensMeta.collectAsStateWithLifecycle()
+    val savedScreens by viewModel.savedScreens.collectAsStateWithLifecycle()
+    val run by viewModel.screenRun.collectAsStateWithLifecycle()
+    val runLoading by viewModel.screenRunLoading.collectAsStateWithLifecycle()
+    val message by viewModel.screenMessage.collectAsStateWithLifecycle()
+
+    var selectedSavedId by rememberSaveable { mutableStateOf<Int?>(null) }
+    var selectedStarter by rememberSaveable { mutableStateOf<String?>(null) }
+    var showBuilder by rememberSaveable { mutableStateOf(false) }
+    // Draft filters built in the dialog; running a draft needs no sign-in.
+    var draftFilters by rememberSaveable(stateSaver = filtersSaver()) {
+        mutableStateOf(emptyList<ScreenFilterModel>())
+    }
+
+    val activeDefinition: ScreenDefinitionModel? = when {
+        selectedSavedId != null -> savedScreens.firstOrNull { it.id == selectedSavedId }?.definition
+        selectedStarter != null -> meta?.starters?.firstOrNull { it.name == selectedStarter }?.definition
+        draftFilters.isNotEmpty() -> ScreenDefinitionModel(name = "My draft screen", filters = draftFilters)
+        else -> null
+    }
+
+    LaunchedEffect(activeDefinition) {
+        val def = activeDefinition ?: return@LaunchedEffect
+        viewModel.runCustomScreen(def.copy(limit = 20))
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        if (message != null) {
+            Text(
+                message!!,
+                fontSize = 12.sp,
+                color = theme.textSecondary,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        }
+        ScreenPickerRow(
+            meta = meta,
+            savedScreens = savedScreens,
+            selectedSavedId = selectedSavedId,
+            selectedStarter = selectedStarter,
+            hasDraft = draftFilters.isNotEmpty(),
+            onSelectSaved = { selectedSavedId = it; selectedStarter = null },
+            onSelectStarter = { selectedStarter = it; selectedSavedId = null },
+            onSelectDraft = { selectedSavedId = null; selectedStarter = null },
+            onDeleteSaved = { viewModel.deleteSavedScreen(it) },
+            onOpenBuilder = { showBuilder = true },
+        )
+        when {
+            runLoading && run == null -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = theme.primary)
+                }
+            }
+            activeDefinition == null -> {
+                Column(modifier = Modifier.padding(24.dp)) {
+                    Text("Build your own screen", fontWeight = FontWeight.SemiBold, color = theme.text)
+                    Text(
+                        "Pick conditions like \"ROE ≥ 15\" or \"P/E < 25\", run them over the same snapshot the scanner uses, and save the ones that earn a place on your desk.",
+                        fontSize = 12.sp,
+                        color = theme.textSecondary,
+                        lineHeight = 17.sp,
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    FilledTonalButton(onClick = { showBuilder = true }) {
+                        Text("Build a screen")
+                    }
+                }
+            }
+            else -> {
+                val rows = run?.rows.orEmpty()
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    item {
+                        Text(
+                            "${run?.matched ?: 0} of ${run?.scanned ?: 0} scanned names matched" +
+                                (if ((run?.excludedMissingData ?: 0) > 0) " · ${run?.excludedMissingData} skipped (no data)" else ""),
+                            fontSize = 12.sp,
+                            color = theme.textSecondary,
+                        )
+                    }
+                    run?.education?.forEach { line ->
+                        item(key = "edu_$line") {
+                            Text(line, fontSize = 12.sp, color = theme.textSecondary, lineHeight = 17.sp)
+                        }
+                    }
+                    if (rows.isEmpty()) {
+                        item(key = "empty") {
+                            Text(
+                                "No names matched every condition in the current snapshot. Loosen a filter or try again after the next refresh.",
+                                fontSize = 12.sp,
+                                color = theme.textSecondary,
+                            )
+                        }
+                    }
+                    items(rows, key = { it.symbol }) { row ->
+                        val watched = false
+                        ScannerStockRow(
+                            row = row,
+                            mode = ScannerModeChip.CUSTOM,
+                            watched = watched,
+                            onClick = { onOpenSymbol(row) },
+                            onWatchlist = {},
+                            onPracticeBuy = null,
+                        )
+                    }
+                    run?.notes?.forEachIndexed { i, note ->
+                        item(key = "note_$i") {
+                            Text(note, fontSize = 11.sp, color = theme.textSecondary, lineHeight = 15.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showBuilder) {
+        ScreenBuilderDialog(
+            meta = meta,
+            initialFilters = draftFilters,
+            onDismiss = { showBuilder = false },
+            onApply = { filters ->
+                draftFilters = filters
+                selectedSavedId = null
+                selectedStarter = null
+                showBuilder = false
+            },
+            onSave = { name, filters ->
+                viewModel.saveCustomScreen(
+                    ScreenDefinitionModel(name = name, filters = filters),
+                ) { saved ->
+                    if (saved) {
+                        draftFilters = filters
+                        selectedSavedId = null
+                        selectedStarter = null
+                        showBuilder = false
+                    }
+                }
+            },
+        )
+    }
+}
+
+private fun filtersSaver(): Saver<List<ScreenFilterModel>, Any> = listSaver(
+    save = { list -> list.flatMap { listOf(it.field, it.op, it.value?.toString() ?: "", it.value2?.toString() ?: "") } },
+    restore = { raw ->
+        val flat = raw.map { it as String }
+        flat.chunked(4).mapNotNull { chunk ->
+            if (chunk.size < 4) return@mapNotNull null
+            ScreenFilterModel(
+                field = chunk[0],
+                op = chunk[1],
+                value = chunk[2].toDoubleOrNull(),
+                value2 = chunk[3].toDoubleOrNull(),
+            )
+        }
+    },
+)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ScreenPickerRow(
+    meta: ScreensMetaResponse?,
+    savedScreens: List<SavedScreenModel>,
+    selectedSavedId: Int?,
+    selectedStarter: String?,
+    hasDraft: Boolean,
+    onSelectSaved: (Int?) -> Unit,
+    onSelectStarter: (String?) -> Unit,
+    onSelectDraft: () -> Unit,
+    onDeleteSaved: (Int) -> Unit,
+    onOpenBuilder: () -> Unit,
+) {
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .exclusiveHorizontalScroll()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        item(key = "build") {
+            FilterChip(
+                selected = hasDraft && selectedSavedId == null && selectedStarter == null,
+                onClick = onOpenBuilder,
+                label = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(14.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(if (hasDraft) "Edit draft" else "Build screen", fontSize = 11.sp, maxLines = 1)
+                    }
+                },
+            )
+        }
+        if (hasDraft) {
+            item(key = "draft") {
+                FilterChip(
+                    selected = selectedSavedId == null && selectedStarter == null,
+                    onClick = onSelectDraft,
+                    label = { Text("My draft", fontSize = 11.sp, maxLines = 1) },
+                )
+            }
+        }
+        items(savedScreens, key = { "saved_${it.id}" }) { screen ->
+            FilterChip(
+                selected = selectedSavedId == screen.id,
+                onClick = { onSelectSaved(screen.id) },
+                label = { Text(screen.name, fontSize = 11.sp, maxLines = 1) },
+            )
+        }
+        items(meta?.starters.orEmpty(), key = { "starter_${it.name}" }) { screen ->
+            FilterChip(
+                selected = selectedStarter == screen.name,
+                onClick = { onSelectStarter(screen.name) },
+                label = { Text(screen.name, fontSize = 11.sp, maxLines = 1) },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ScreenBuilderDialog(
+    meta: ScreensMetaResponse?,
+    initialFilters: List<ScreenFilterModel>,
+    onDismiss: () -> Unit,
+    onApply: (List<ScreenFilterModel>) -> Unit,
+    onSave: (String, List<ScreenFilterModel>) -> Unit,
+) {
+    val theme = LocalAppTheme.current
+    val fields = SCREEN_FIELD_ORDER.mapNotNull { f -> meta?.fields?.get(f)?.let { f to it } }
+    var filters by remember { mutableStateOf(initialFilters) }
+    var pickField by remember { mutableStateOf(fields.firstOrNull()?.first ?: "byselScore") }
+    var pickOp by remember { mutableStateOf("gte") }
+    var valueText by remember { mutableStateOf("") }
+    var value2Text by remember { mutableStateOf("") }
+    var nameText by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Build a screen") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Each row must satisfy EVERY condition. Data the snapshot does not carry cannot match.",
+                    fontSize = 12.sp,
+                    color = theme.textSecondary,
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(fields, key = { it.first }) { (field, info) ->
+                        FilterChip(
+                            selected = pickField == field,
+                            onClick = { pickField = field },
+                            label = { Text(info.label, fontSize = 11.sp, maxLines = 1) },
+                        )
+                    }
+                }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(SCREEN_OPS, key = { it.first }) { (op, label) ->
+                        FilterChip(
+                            selected = pickOp == op,
+                            onClick = { pickOp = op },
+                            label = { Text(label, fontSize = 11.sp) },
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = valueText,
+                    onValueChange = { valueText = it },
+                    label = { Text("Value") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (pickOp == "between") {
+                    OutlinedTextField(
+                        value = value2Text,
+                        onValueChange = { value2Text = it },
+                        label = { Text("Upper value") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    filters.forEachIndexed { index, f ->
+                        FilterChip(
+                            selected = false,
+                            onClick = { filters = filters.filterIndexed { i, _ -> i != index } },
+                            label = {
+                                Text(
+                                    "${meta?.fields?.get(f.field)?.label ?: f.field} ${SCREEN_OPS.firstOrNull { it.first == f.op }?.second ?: f.op} ${f.value}" +
+                                        (if (f.op == "between" && f.value2 != null) "–${f.value2}" else "") + "  ✕",
+                                    fontSize = 11.sp,
+                                )
+                            },
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = nameText,
+                    onValueChange = { nameText = it },
+                    label = { Text("Screen name (to save)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val v = valueText.toDoubleOrNull()
+                    val v2 = value2Text.toDoubleOrNull()
+                    if (v == null || (pickOp == "between" && v2 == null)) return@TextButton
+                    filters = filters + ScreenFilterModel(field = pickField, op = pickOp, value = v, value2 = v2)
+                    valueText = ""
+                    value2Text = ""
+                },
+            ) { Text("Add condition") }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(
+                    onClick = { if (filters.isNotEmpty()) onApply(filters) },
+                    enabled = filters.isNotEmpty(),
+                ) { Text("Run") }
+                TextButton(
+                    onClick = {
+                        if (filters.isNotEmpty()) onSave(nameText.ifBlank { "My screen" }, filters)
+                    },
+                    enabled = filters.isNotEmpty(),
+                ) { Text("Save") }
+            }
+        },
+    )
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ScannerStockRow(
@@ -1599,7 +1975,7 @@ private fun ScannerRow.tabFacts(mode: ScannerModeChip): List<String> {
             "RSI ${formatFact(metrics.rsi, 0)}",
             "PE ${formatFact(metrics.pe)}",
         )
-        ScannerModeChip.LIVE, ScannerModeChip.FNO -> emptyList()
+        ScannerModeChip.LIVE, ScannerModeChip.SCREENS, ScannerModeChip.FNO -> emptyList()
     }
 }
 

@@ -1,5 +1,5 @@
 from pydantic import BaseModel, ConfigDict, field_validator
-from typing import Optional, List, Dict
+from typing import Optional, List, Dict, Any
 from datetime import datetime
 
 class QuoteBase(BaseModel):
@@ -983,6 +983,59 @@ class FoPerformanceResponse(BaseModel):
     curve: List[FoPerformancePoint] = []
     recentTrades: List[FoTradeRow] = []
     notes: List[str] = []
+
+
+class ScreenFilter(BaseModel):
+    field: str
+    op: str
+    value: Any = None
+    value2: Any = None
+
+
+class ScreenDefinition(BaseModel):
+    name: str = ""
+    filters: List[ScreenFilter] = []
+    sortField: str = "byselScore"
+    sortDir: str = "desc"
+    limit: int = 20
+
+
+class SavedScreen(BaseModel):
+    id: int
+    name: str
+    definition: Dict[str, Any] = {}
+
+
+class CustomScreenRunResponse(BaseModel):
+    generatedAt: str = ""
+    rows: List[ScannerRow] = []
+    matched: int = 0
+    scanned: int = 0
+    excludedMissingData: int = 0
+    universeSize: int = 0
+    sortField: str = "byselScore"
+    sortDir: str = "desc"
+    cached: bool = False
+    notes: List[str] = []
+    education: List[str] = []
+
+
+class StarterScreen(BaseModel):
+    name: str
+    definition: Dict[str, Any] = {}
+    education: str = ""
+
+
+class CustomScreensMetaResponse(BaseModel):
+    fields: Dict[str, Dict[str, str]] = {}
+    starters: List[StarterScreen] = []
+
+
+class AndroidScreenFilter(BaseModel):
+    field: str
+    op: str
+    value: Any = None
+    value2: Any = None
 
 
 class ScoreHistoryResponse(BaseModel):

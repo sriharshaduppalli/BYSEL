@@ -956,6 +956,62 @@ open class TradingRepository(private val database: BYSELDatabase) {
         }
     }
 
+    suspend fun getScreensMeta(): Result<ScreensMetaResponse> {
+        return try {
+            Result.Success(apiService.getScreensMeta())
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.Error(e.message.orEmpty().ifBlank { "Screen builder unavailable." })
+        }
+    }
+
+    suspend fun runCustomScreen(definition: ScreenDefinitionModel): Result<CustomScreenRunResponse> {
+        return try {
+            Result.Success(apiService.runCustomScreen(definition))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: retrofit2.HttpException) {
+            val detail = try {
+                e.response()?.errorBody()?.string()?.substringAfter("detail\":\"")?.substringBefore("\"")
+            } catch (_: Exception) { null }
+            Result.Error(detail ?: "This screen could not run. Check the filters.")
+        } catch (e: Exception) {
+            Result.Error(e.message.orEmpty().ifBlank { "Screen run failed. Retry in a moment." })
+        }
+    }
+
+    suspend fun getSavedScreens(): Result<List<SavedScreenModel>> {
+        return try {
+            Result.Success(apiService.getSavedScreens())
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.Error(e.message.orEmpty().ifBlank { "Saved screens unavailable." })
+        }
+    }
+
+    suspend fun saveCustomScreen(definition: ScreenDefinitionModel): Result<SavedScreenModel> {
+        return try {
+            Result.Success(apiService.saveCustomScreen(definition))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.Error(e.message.orEmpty().ifBlank { "Could not save the screen." })
+        }
+    }
+
+    suspend fun deleteCustomScreen(screenId: Int): Result<Boolean> {
+        return try {
+            apiService.deleteCustomScreen(screenId)
+            Result.Success(true)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.Error(e.message.orEmpty().ifBlank { "Could not delete the screen." })
+        }
+    }
+
     suspend fun getScannerXray(symbol: String): Result<ScannerRow> {
         return try {
             val key = normalizeSymbol(symbol)

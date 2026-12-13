@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, Boolean, DateTime, Date, UniqueConstraint, create_engine, text, inspect as sa_inspect
+from sqlalchemy import Column, Integer, String, Float, Boolean, DateTime, Date, Text, UniqueConstraint, create_engine, text, inspect as sa_inspect
 from sqlalchemy.orm import declarative_base, sessionmaker
 from datetime import datetime, date
 from pathlib import Path
@@ -373,6 +373,17 @@ class ByselScoreSnapshotModel(Base):
     __table_args__ = (
         UniqueConstraint("symbol", "snapshot_date", name="uq_bysel_score_symbol_date"),
     )
+
+
+class UserScreenModel(Base):
+    """A saved custom market screen (filter set) owned by one user. create_all table."""
+    __tablename__ = "user_screens"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    name = Column(String, nullable=False)
+    definition_json = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
 Base.metadata.create_all(bind=engine)

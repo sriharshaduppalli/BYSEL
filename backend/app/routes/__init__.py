@@ -93,6 +93,12 @@ from ..models.schemas import (
     FoPerformanceResponse,
     FoPerformancePoint,
     FoTradeRow,
+    ScreenFilter,
+    ScreenDefinition,
+    SavedScreen,
+    CustomScreenRunResponse,
+    StarterScreen,
+    CustomScreensMetaResponse,
     SipPlanUpdateRequest, IPOApplicationRequest, IPOApplicationResponse, IPOApplication, ETFInstrument,
     AdvancedOrderResponse,
     TriggerOrderSummary,
@@ -144,6 +150,7 @@ from ..portfolio_scorer import calculate_portfolio_health
 from ..market_heatmap import SECTOR_STOCKS, get_market_heatmap, get_sector_detail
 from ..market_scanner import SCANNER_MODES, get_market_scanner, get_score_history, get_symbol_xray
 from ..live_scans import LIVE_SCAN_MODES, get_fo_scan_pack, get_live_scans
+from .. import custom_screens
 from ..ipo_calendar import is_practice_demo, refresh_ipo_calendar
 
 router = APIRouter()
@@ -4006,6 +4013,84 @@ async def fo_performance_endpoint(user=Depends(get_current_user)):
         return payload
 
     return await asyncio.to_thread(_build)
+
+
+# ==================== CUSTOM MARKET SCREENS ====================
+
+@router.get("/market/screens/meta", response_model=CustomScreensMetaResponse)
+async def custom_screens_meta_endpoint():
+    """Filterable fields (with teaching hints) and the built-in starter screens."""
+    return CustomScreensMetaResponse(
+        fields=custom_screens._FILTERABLE_FIELDS,
+        starters=[StarterScreen(**s) for s in custom_screens.STARTER_SCREENS],
+    )
+
+
+@router.post("/market/screens/run", response_model=CustomScreenRunResponse)
+async def custom_screen_run_endpoint(definition: ScreenDefinition):
+    """Run a screen (inline filters or a saved definition) over the scanner snapshot."""
+    try:
+        return await asyncio.to_thread(
+            custom_screens.run_custom_screen,
+            [f.model_dump() for f in definition.filters],
+            definition.sortField,
+            definition.sortDir,
+            definition.limit,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/market/screens", response_model=list[SavedScreen])
+async def custom_screens_list_endpoint(user=Depends(get_current_user)):
+    """The signed-in user's saved screens."""
+
+    def _list() -> list[SavedScreen]:
+        from ..database.db import SessionLocal
+
+        db = SessionLocal()
+        try:
+            return [SavedScreen(**s) for s in custom_screens.list_user_screens(db, user.id)]
+        finally:
+            db.close()
+
+    return await asyncio.to_thread(_list)
+
+
+@router.post("/market/screens", response_model=SavedScreen)
+async def custom_screen_create_endpoint(definition: ScreenDefinition, user=Depends(get_current_user)):
+    """Save a screen for the signed-in user."""
+
+    def _create() -> SavedScreen:
+        from ..database.db import SessionLocal
+
+        db = SessionLocal()
+        try:
+            saved = custom_screens.create_user_screen(db, user.id, definition.name, definition.model_dump())
+            return SavedScreen(**saved)
+        finally:
+            db.close()
+
+    return await asyncio.to_thread(_create)
+
+
+@router.delete("/market/screens/{screen_id}")
+async def custom_screen_delete_endpoint(screen_id: int, user=Depends(get_current_user)):
+    """Delete one of the user's saved screens."""
+
+    def _delete() -> dict:
+        from ..database.db import SessionLocal
+
+        db = SessionLocal()
+        try:
+            deleted = custom_screens.delete_user_screen(db, user.id, screen_id)
+        finally:
+            db.close()
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Screen not found")
+        return {"deleted": True}
+
+    return await asyncio.to_thread(_delete)
 
 
 # ==================== PHASE 1: MUTUAL FUNDS & SIP ====================
