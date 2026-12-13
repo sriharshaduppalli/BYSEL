@@ -50,6 +50,7 @@ import com.bysel.trader.alerts.AlertsManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
@@ -4335,6 +4336,38 @@ class TradingViewModel(
 
     fun clearScreenMessage() {
         _screenMessage.value = null
+    }
+
+    // ---- Institutional flows & market valuation ----
+    private val _fiiDii = MutableStateFlow<FiiDiiResponse?>(null)
+    val fiiDii: StateFlow<FiiDiiResponse?> = _fiiDii.asStateFlow()
+    private val _flowsLoading = MutableStateFlow(false)
+    val flowsLoading: StateFlow<Boolean> = _flowsLoading.asStateFlow()
+    private val _deals = MutableStateFlow<DealsResponse?>(null)
+    val deals: StateFlow<DealsResponse?> = _deals.asStateFlow()
+    private val _valuation = MutableStateFlow<ValuationResponse?>(null)
+    val valuation: StateFlow<ValuationResponse?> = _valuation.asStateFlow()
+
+    fun loadFlows(force: Boolean = false) {
+        if (_flowsLoading.value) return
+        viewModelScope.launch {
+            _flowsLoading.value = true
+            try {
+                coroutineScope {
+                    launch {
+                        _fiiDii.value = (repository.getFiiDii(force) as? Result.Success)?.data ?: _fiiDii.value
+                    }
+                    launch {
+                        _deals.value = (repository.getDeals(force) as? Result.Success)?.data ?: _deals.value
+                    }
+                    launch {
+                        _valuation.value = (repository.getMarketValuation(force) as? Result.Success)?.data ?: _valuation.value
+                    }
+                }
+            } finally {
+                _flowsLoading.value = false
+            }
+        }
     }
 
     private fun rememberScannerPayloads(payload: ScannerResponse, fallbackMode: String) {

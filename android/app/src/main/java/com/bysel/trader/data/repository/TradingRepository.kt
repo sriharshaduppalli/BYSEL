@@ -1012,6 +1012,36 @@ open class TradingRepository(private val database: BYSELDatabase) {
         }
     }
 
+    suspend fun getFiiDii(forceRefresh: Boolean = false): Result<FiiDiiResponse> {
+        return try {
+            Result.Success(apiService.getFiiDii(forceRefresh))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.Error(e.message.orEmpty().ifBlank { "Flows unavailable." })
+        }
+    }
+
+    suspend fun getDeals(forceRefresh: Boolean = false): Result<DealsResponse> {
+        return try {
+            Result.Success(apiService.getDeals(forceRefresh))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.Error(e.message.orEmpty().ifBlank { "Deals unavailable." })
+        }
+    }
+
+    suspend fun getMarketValuation(forceRefresh: Boolean = false): Result<ValuationResponse> {
+        return try {
+            Result.Success(apiService.getMarketValuation(forceRefresh))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.Error(e.message.orEmpty().ifBlank { "Valuation unavailable." })
+        }
+    }
+
     suspend fun getScannerXray(symbol: String): Result<ScannerRow> {
         return try {
             val key = normalizeSymbol(symbol)

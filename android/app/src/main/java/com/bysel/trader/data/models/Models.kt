@@ -1512,6 +1512,68 @@ data class ScreenFieldInfo(
     @SerializedName("hint") val hint: String = "",
 )
 
+data class FlowRowModel(
+    @SerializedName("category") val category: String = "",
+    @SerializedName("date") val date: String = "",
+    @SerializedName("buyCr") val buyCr: Double? = null,
+    @SerializedName("sellCr") val sellCr: Double? = null,
+    @SerializedName("netCr") val netCr: Double? = null,
+)
+
+data class FiiDiiResponse(
+    @SerializedName("generatedAt") val generatedAt: String = "",
+    @SerializedName("rows") val rows: List<FlowRowModel> = emptyList(),
+    @SerializedName("latestEquity") val latestEquity: FlowRowModel? = null,
+    @SerializedName("source") val source: String = "missing",
+    @SerializedName("cached") val cached: Boolean = false,
+    @SerializedName("notes") val notes: List<String> = emptyList(),
+    @SerializedName("education") val education: List<String> = emptyList(),
+)
+
+data class DealRowModel(
+    @SerializedName("date") val date: String = "",
+    @SerializedName("symbol") val symbol: String = "",
+    @SerializedName("client") val client: String = "",
+    @SerializedName("buyQty") val buyQty: Long? = null,
+    @SerializedName("sellQty") val sellQty: Long? = null,
+    @SerializedName("buyPrice") val buyPrice: Double? = null,
+    @SerializedName("sellPrice") val sellPrice: Double? = null,
+)
+
+data class DealsResponse(
+    @SerializedName("generatedAt") val generatedAt: String = "",
+    @SerializedName("bulk") val bulk: List<DealRowModel> = emptyList(),
+    @SerializedName("block") val block: List<DealRowModel> = emptyList(),
+    @SerializedName("source") val source: String = "missing",
+    @SerializedName("cached") val cached: Boolean = false,
+    @SerializedName("notes") val notes: List<String> = emptyList(),
+    @SerializedName("education") val education: List<String> = emptyList(),
+)
+
+data class ValuationBandModel(
+    @SerializedName("min") val min: Double? = null,
+    @SerializedName("max") val max: Double? = null,
+    @SerializedName("percentile") val percentile: Double? = null,
+)
+
+data class IndexValuationModel(
+    @SerializedName("index") val index: String = "",
+    @SerializedName("pe") val pe: Double? = null,
+    @SerializedName("pb") val pb: Double? = null,
+    @SerializedName("divYield") val divYield: Double? = null,
+    @SerializedName("peBand") val peBand: ValuationBandModel? = null,
+    @SerializedName("pbBand") val pbBand: ValuationBandModel? = null,
+)
+
+data class ValuationResponse(
+    @SerializedName("generatedAt") val generatedAt: String = "",
+    @SerializedName("indexes") val indexes: List<IndexValuationModel> = emptyList(),
+    @SerializedName("source") val source: String = "missing",
+    @SerializedName("cached") val cached: Boolean = false,
+    @SerializedName("notes") val notes: List<String> = emptyList(),
+    @SerializedName("education") val education: List<String> = emptyList(),
+)
+
 data class LiveScanResponse(
     @SerializedName("mode") val mode: String = "",
     @SerializedName("label") val label: String = "",

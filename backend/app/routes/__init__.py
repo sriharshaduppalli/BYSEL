@@ -151,6 +151,7 @@ from ..market_heatmap import SECTOR_STOCKS, get_market_heatmap, get_sector_detai
 from ..market_scanner import SCANNER_MODES, get_market_scanner, get_score_history, get_symbol_xray
 from ..live_scans import LIVE_SCAN_MODES, get_fo_scan_pack, get_live_scans
 from .. import custom_screens
+from .. import market_flows
 from ..ipo_calendar import is_practice_demo, refresh_ipo_calendar
 
 router = APIRouter()
@@ -4013,6 +4014,26 @@ async def fo_performance_endpoint(user=Depends(get_current_user)):
         return payload
 
     return await asyncio.to_thread(_build)
+
+
+# ==================== FLOWS & VALUATION ====================
+
+@router.get("/market/flows/fii-dii")
+async def fii_dii_endpoint(forceRefresh: bool = Query(False)):
+    """FII/DII net activity from the NSE snapshot; honest empty when blocked."""
+    return await asyncio.to_thread(market_flows.get_fii_dii, forceRefresh)
+
+
+@router.get("/market/flows/deals")
+async def deals_endpoint(forceRefresh: bool = Query(False)):
+    """Latest bulk and block deals from NSE; honest empty when blocked."""
+    return await asyncio.to_thread(market_flows.get_bulk_block_deals, forceRefresh)
+
+
+@router.get("/market/valuation")
+async def market_valuation_endpoint(forceRefresh: bool = Query(False)):
+    """Index PE/PB/dividend-yield bands from NSE + BYSEL's own daily history."""
+    return await asyncio.to_thread(market_flows.get_market_valuation, forceRefresh)
 
 
 # ==================== CUSTOM MARKET SCREENS ====================

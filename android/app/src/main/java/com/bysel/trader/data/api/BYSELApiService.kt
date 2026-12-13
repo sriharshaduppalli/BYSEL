@@ -450,6 +450,21 @@ interface BYSELApiService {
     @DELETE("/market/screens/{screenId}")
     suspend fun deleteCustomScreen(@Path("screenId") screenId: Int): Map<String, Boolean>
 
+    @GET("/market/flows/fii-dii")
+    suspend fun getFiiDii(
+        @Query("forceRefresh") forceRefresh: Boolean = false,
+    ): FiiDiiResponse
+
+    @GET("/market/flows/deals")
+    suspend fun getDeals(
+        @Query("forceRefresh") forceRefresh: Boolean = false,
+    ): DealsResponse
+
+    @GET("/market/valuation")
+    suspend fun getMarketValuation(
+        @Query("forceRefresh") forceRefresh: Boolean = false,
+    ): ValuationResponse
+
     @GET("/market/scanner/history/{symbol}")
     suspend fun getScannerScoreHistory(
         @Path("symbol") symbol: String,

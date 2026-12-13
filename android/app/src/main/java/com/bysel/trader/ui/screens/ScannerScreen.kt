@@ -88,6 +88,10 @@ import com.bysel.trader.data.models.ScreenFilterModel
 import com.bysel.trader.data.models.ScreenDefinitionModel
 import com.bysel.trader.data.models.SavedScreenModel
 import com.bysel.trader.data.models.ScreensMetaResponse
+import com.bysel.trader.data.models.FiiDiiResponse
+import com.bysel.trader.data.models.DealsResponse
+import com.bysel.trader.data.models.ValuationResponse
+import com.bysel.trader.data.models.DealRowModel
 import com.bysel.trader.ui.components.CompactFilterChip
 import com.bysel.trader.ui.components.HabitLiteracyCatalog
 import com.bysel.trader.ui.components.exclusiveHorizontalScroll
@@ -111,6 +115,7 @@ private enum class ScannerModeChip(val apiMode: String, val title: String) {
     CUSTOM("custom", "Custom"),
     SCREENS("screens", "My screens"),
     LIVE("live", "Live scans"),
+    FLOWS("flows", "Flows"),
     FNO("fno", "F&O"),
 }
 
@@ -184,11 +189,16 @@ fun ScannerScreen(
     val foScanLoading by viewModel.foScanLoading.collectAsStateWithLifecycle()
     val foPerformance by viewModel.foPerformance.collectAsStateWithLifecycle()
     val foPerformanceLoading by viewModel.foPerformanceLoading.collectAsStateWithLifecycle()
+    val fiiDii by viewModel.fiiDii.collectAsStateWithLifecycle()
+    val deals by viewModel.deals.collectAsStateWithLifecycle()
+    val valuation by viewModel.valuation.collectAsStateWithLifecycle()
+    val flowsLoading by viewModel.flowsLoading.collectAsStateWithLifecycle()
     val payload = scannerByMode[selected.apiMode]
     val activeBoard = scannerBoards.active
     val canSaveBoard = selected != ScannerModeChip.FNO &&
         selected != ScannerModeChip.LIVE &&
         selected != ScannerModeChip.SCREENS &&
+        selected != ScannerModeChip.FLOWS &&
         scannerBoards.boards.size < ScannerBoards.MAX_BOARDS
 
     LaunchedEffect(Unit) {
@@ -216,6 +226,7 @@ fun ScannerScreen(
                 viewModel.loadScreensMeta()
                 viewModel.loadSavedScreens()
             }
+            ScannerModeChip.FLOWS -> viewModel.loadFlows()
             else -> viewModel.loadMarketScanner(selected.apiMode)
         }
     }
@@ -304,6 +315,7 @@ fun ScannerScreen(
 
         if (selected != ScannerModeChip.LIVE &&
             selected != ScannerModeChip.SCREENS &&
+            selected != ScannerModeChip.FLOWS &&
             (selected != ScannerModeChip.FNO || scannerBoards.boards.isNotEmpty())
         ) {
             LazyRow(
@@ -412,6 +424,16 @@ fun ScannerScreen(
                 CustomScreensBoard(
                     viewModel = viewModel,
                     onOpenSymbol = onOpenSymbol,
+                )
+            }
+            selected == ScannerModeChip.FLOWS -> {
+                FlowsBoard(
+                    fiiDii = fiiDii,
+                    deals = deals,
+                    valuation = valuation,
+                    loading = flowsLoading,
+                    onRefresh = { viewModel.loadFlows(force = true) },
+                    onOpenSymbol = { symbol -> onOpenSymbol(ScannerRow(symbol = symbol)) },
                 )
             }
             selected == ScannerModeChip.LIVE -> {
@@ -984,6 +1006,160 @@ private fun FoTrackRecordCard(
 
 private fun formatInr0(value: Double): String = "₹${String.format(Locale.US, "%,.0f", value)}"
 private fun formatInr2(value: Double): String = "₹${String.format(Locale.US, "%,.2f", value)}"
+private fun formatCr(value: Double?): String =
+    if (value == null) "—" else "₹${String.format(Locale.US, "%,.0f", value)} Cr"
+
+@Composable
+private fun FlowsBoard(
+    fiiDii: FiiDiiResponse?,
+    deals: DealsResponse?,
+    valuation: ValuationResponse?,
+    loading: Boolean,
+    onRefresh: () -> Unit,
+    onOpenSymbol: (String) -> Unit,
+) {
+    val theme = LocalAppTheme.current
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Market flows & valuation", fontWeight = FontWeight.SemiBold, color = theme.text)
+                    Text(
+                        "What big money did — and what the index costs.",
+                        fontSize = 12.sp,
+                        color = theme.textSecondary,
+                    )
+                }
+                IconButton(onClick = onRefresh, enabled = !loading) {
+                    Icon(Icons.Filled.Refresh, contentDescription = "Refresh flows", tint = theme.primary)
+                }
+            }
+        }
+
+        // --- Index valuation ---
+        item {
+            Card(colors = byselCardColors(), elevation = byselCardElevation(), border = byselCardBorder(), shape = RoundedCornerShape(14.dp)) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Index valuation", fontWeight = FontWeight.SemiBold, color = theme.text)
+                    val rows = valuation?.indexes.orEmpty()
+                    if (rows.isEmpty()) {
+                        Text(
+                            valuation?.notes?.joinToString(" ") ?: "Valuation feed did not load.",
+                            fontSize = 12.sp, color = theme.textSecondary,
+                        )
+                    } else {
+                        rows.forEach { row ->
+                            val peBand = row.peBand
+                            val bandText = peBand?.percentile?.let {
+                                " · PE in its ${(it).toInt()}% band"
+                            } ?: (if (peBand != null) " · band building" else "")
+                            Text(
+                                "${row.index}: PE ${row.pe ?: "—"} · PB ${row.pb ?: "—"} · yield ${row.divYield ?: "—"}%$bandText",
+                                fontSize = 13.sp,
+                                color = theme.text,
+                            )
+                        }
+                    }
+                    valuation?.education?.forEach { line ->
+                        Text("• $line", fontSize = 11.sp, color = theme.textSecondary, lineHeight = 15.sp)
+                    }
+                }
+            }
+        }
+
+        // --- FII / DII ---
+        item {
+            Card(colors = byselCardColors(), elevation = byselCardElevation(), border = byselCardBorder(), shape = RoundedCornerShape(14.dp)) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("FII / DII activity", fontWeight = FontWeight.SemiBold, color = theme.text)
+                    val rows = fiiDii?.rows.orEmpty()
+                    if (rows.isEmpty()) {
+                        Text(
+                            fiiDii?.notes?.joinToString(" ") ?: "Flows feed did not load.",
+                            fontSize = 12.sp, color = theme.textSecondary,
+                        )
+                    } else {
+                        rows.forEach { row ->
+                            val net = row.netCr
+                            Text(
+                                "${row.category} · net ${formatCr(net)}",
+                                fontSize = 13.sp,
+                                color = when {
+                                    net == null -> theme.text
+                                    net >= 0 -> theme.positive
+                                    else -> theme.negative
+                                },
+                            )
+                        }
+                    }
+                    fiiDii?.education?.forEach { line ->
+                        Text("• $line", fontSize = 11.sp, color = theme.textSecondary, lineHeight = 15.sp)
+                    }
+                }
+            }
+        }
+
+        // --- Bulk / block deals ---
+        item {
+            Card(colors = byselCardColors(), elevation = byselCardElevation(), border = byselCardBorder(), shape = RoundedCornerShape(14.dp)) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Bulk & block deals", fontWeight = FontWeight.SemiBold, color = theme.text)
+                    val bulk = deals?.bulk.orEmpty()
+                    val block = deals?.block.orEmpty()
+                    if (bulk.isEmpty() && block.isEmpty()) {
+                        Text(
+                            deals?.notes?.joinToString(" ") ?: "Deals feed did not load.",
+                            fontSize = 12.sp, color = theme.textSecondary,
+                        )
+                    } else {
+                        if (bulk.isNotEmpty()) {
+                            Text("Bulk deals (≥0.5% of shares)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = theme.text)
+                            bulk.take(6).forEach { d ->
+                                DealLine(d, onOpenSymbol)
+                            }
+                        }
+                        if (block.isNotEmpty()) {
+                            Text("Block deals (₹5cr+ negotiated)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = theme.text)
+                            block.take(6).forEach { d ->
+                                DealLine(d, onOpenSymbol)
+                            }
+                        }
+                    }
+                    deals?.education?.forEach { line ->
+                        Text("• $line", fontSize = 11.sp, color = theme.textSecondary, lineHeight = 15.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DealLine(deal: DealRowModel, onOpenSymbol: (String) -> Unit) {
+    val theme = LocalAppTheme.current
+    val side = when {
+        (deal.buyQty ?: 0L) > 0L -> "BOUGHT"
+        (deal.sellQty ?: 0L) > 0L -> "SOLD"
+        else -> "TRADED"
+    }
+    val qty = deal.buyQty ?: deal.sellQty ?: 0L
+    val price = deal.buyPrice ?: deal.sellPrice
+    Text(
+        buildString {
+            append("${deal.symbol} · $side ${String.format(Locale.US, "%,d", qty)}")
+            if (price != null) append(" @ ₹${String.format(Locale.US, "%,.2f", price)}")
+        },
+        fontSize = 12.sp,
+        color = theme.textSecondary,
+        modifier = Modifier.clickable { onOpenSymbol(deal.symbol) },
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
 
 @Composable
 private fun TrackStat(label: String, value: String) {
@@ -1975,7 +2151,7 @@ private fun ScannerRow.tabFacts(mode: ScannerModeChip): List<String> {
             "RSI ${formatFact(metrics.rsi, 0)}",
             "PE ${formatFact(metrics.pe)}",
         )
-        ScannerModeChip.LIVE, ScannerModeChip.SCREENS, ScannerModeChip.FNO -> emptyList()
+        ScannerModeChip.LIVE, ScannerModeChip.SCREENS, ScannerModeChip.FLOWS, ScannerModeChip.FNO -> emptyList()
     }
 }
 
