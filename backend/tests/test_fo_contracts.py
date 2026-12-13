@@ -1,4 +1,5 @@
 """Lot sizes and expiry days are what a learner carries to a real broker screen."""
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -55,10 +56,12 @@ def test_option_chain_reports_lot_size_and_expiry_aware_premiums(client, monkeyp
     assert near.status_code == 200 and far.status_code == 200
     near_body, far_body = near.json(), far.json()
     assert near_body["lotSize"] == 65
-    assert near_body["source"] == "missing"
-    assert near_body["contracts"] == []
-    assert far_body["contracts"] == []
-    assert any("did not load" in note.lower() for note in near_body["notes"])
+    # The exchange chain did not answer, so the teaching board keeps practice
+    # usable — clearly labelled, never presented as exchange data.
+    assert near_body["source"] == "synthetic"
+    assert near_body["contracts"], "teaching board must supply strikes"
+    assert near_body["contracts"][0]["strike"] > 0
+    assert any("teaching" in note.lower() for note in near_body["notes"])
     assert any("Tuesday" in note for note in near_body["notes"])
 
 
@@ -67,6 +70,9 @@ def test_futures_board_uses_exchange_lot_and_monthly_cycle(client, monkeypatch):
     resp = client.get("/derivatives/futures/contracts", params={"symbol": "BANKNIFTY"})
     assert resp.status_code == 200
     body = resp.json()
-    assert body["source"] == "missing"
-    assert body["contracts"] == []
-    assert any("did not load" in note.lower() for note in body["notes"])
+    assert body["source"] == "synthetic"
+    assert len(body["contracts"]) == 3, "near, next and far monthly expiries"
+    assert body["contracts"][0]["lotSize"] == 30
+    assert any("teaching" in note.lower() for note in body["notes"])
+    exchange = re.compile(r"^BANKNIFTY\d{2}(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)FUT$")
+    assert all(exchange.match(c["contractSymbol"]) for c in body["contracts"])

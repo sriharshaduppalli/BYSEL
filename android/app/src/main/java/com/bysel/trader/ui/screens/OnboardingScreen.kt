@@ -40,7 +40,11 @@ import com.bysel.trader.ui.theme.LocalAppTheme
 
 object FirstSession {
     val STARTER_NAMES = listOf("RELIANCE", "TCS", "HDFCBANK", "INFY", "ITC", "SBIN")
-    const val STARTER_CREDIT = 25_000.0
+    // Sized so a learner can actually practise F&O on day one. Measured 1-lot
+    // requirements at current prices: NIFTY option ~Rs 29k, NIFTY futures margin
+    // ~Rs 1.86L, BANKNIFTY futures margin ~Rs 2.9L. At Rs 25k every index and
+    // futures contract was unbookable, so the F&O screens were a dead end.
+    const val STARTER_CREDIT = 500_000.0
     const val PICK_COUNT = 3
 }
 

@@ -16,6 +16,8 @@ class TeachingFuturesTest {
         assertEquals(65, board.contracts.first().lotSize) // NSE/FAOP/70616
         assertTrue(board.spot > 0.0)
         assertTrue(board.contracts.all { it.marginPerLot > 0.0 })
+        val exchange = Regex("""^[A-Z0-9]+\d{2}(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)FUT$""")
+        assertTrue(board.contracts.all { exchange.matches(it.contractSymbol) })
     }
 
     @Test

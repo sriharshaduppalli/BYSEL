@@ -1162,6 +1162,16 @@ fun BYSELApp(
                                         likelyColdStart = aiLikelyColdStart,
                                         onWarmAi = { viewModel.warmAiBackend() },
                                         isActive = pagerState.currentPage == 1,
+                                        onSendOrderSnapshot = { base64Image, caption ->
+                                            viewModel.askAi(
+                                                query = caption,
+                                                orderSnapshotBase64 = base64Image,
+                                                includePaperOrders = false,
+                                            )
+                                        },
+                                        onReviewPaperOrders = {
+                                            viewModel.reviewMyPaperOrders()
+                                        },
                                     )
                                     2 -> TradingScreen(
                                         isLoading = quotesRefreshing,

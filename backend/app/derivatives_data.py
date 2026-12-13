@@ -356,9 +356,19 @@ def fetch_nse_futures_contracts(symbol: str, spot: float, lot_size: int) -> Opti
             pct = float(row.get("pChange") or row.get("pctChange") or 0.0)
             basis = round(last - spot, 2) if spot > 0 else 0.0
             margin_pct = 0.15
+            identifier = str(row.get("identifier") or "").strip()
+            if not identifier:
+                try:
+                    from .fo_contracts import nse_future_symbol
+
+                    identifier = nse_future_symbol(
+                        sym, datetime.strptime(expiry[:10], "%Y-%m-%d").date()
+                    )
+                except (ValueError, TypeError):
+                    identifier = f"{sym}{expiry}FUT"
             contracts.append(
                 {
-                    "contractSymbol": str(row.get("identifier") or f"{sym}-{expiry}-FUT"),
+                    "contractSymbol": identifier,
                     "expiry": expiry,
                     "lotSize": int(row.get("marketLot") or lot_size),
                     "last": round(last, 2),

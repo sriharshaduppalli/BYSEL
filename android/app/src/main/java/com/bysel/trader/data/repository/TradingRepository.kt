@@ -8,6 +8,8 @@ import com.bysel.trader.data.live.LiveMarketDataClient
 import com.bysel.trader.data.api.TradeHistory
 import com.bysel.trader.data.WatchlistSymbols
 import com.bysel.trader.data.local.BYSELDatabase
+import com.bysel.trader.data.fno.TeachingFutures
+import com.bysel.trader.data.fno.TeachingOptionChain
 import com.bysel.trader.data.models.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -570,6 +572,8 @@ open class TradingRepository(private val database: BYSELDatabase) {
         tier: String = "fast",
         watchlist: List<String>? = null,
         screenContext: Map<String, String>? = null,
+        orderSnapshotBase64: String? = null,
+        orderRows: List<Map<String, String>>? = null,
     ): Result<AiAssistantResponse> {
         var lastError: Exception? = null
         repeat(2) { attempt ->
@@ -581,6 +585,8 @@ open class TradingRepository(private val database: BYSELDatabase) {
                         tier = tier,
                         watchlist = watchlist,
                         screenContext = screenContext,
+                        orderSnapshotBase64 = orderSnapshotBase64,
+                        orderRows = orderRows,
                     )
                 )
                 return Result.Success(response)
@@ -1032,18 +1038,26 @@ open class TradingRepository(private val database: BYSELDatabase) {
         return try {
             val response = apiService.getOptionChain(symbol = symbol, expiry = expiry)
             if (response.contracts.isEmpty() || response.source.equals("missing", ignoreCase = true)) {
-                Result.Error(
-                    response.notes.firstOrNull()
-                        ?: "The exchange option chain did not load. Tap Load Chain to retry.",
+                // The exchange often blocks the chain while still serving the
+                // underlying print. Fall back to the teaching board anchored to
+                // that real spot rather than dead-ending the learner on an error.
+                Result.Success(
+                    TeachingOptionChain.build(
+                        symbol = symbol,
+                        expiry = expiry,
+                        liveSpot = response.spot.takeIf { it > 0.0 },
+                    )
                 )
             } else {
                 Result.Success(response)
             }
         } catch (e: Exception) {
-            Result.Error(
-                NetworkErrorMessages.forException(
-                    e,
-                    "The exchange option chain did not load. Tap Load Chain to retry.",
+            // Network/HTTP failure: still give a usable classroom chain.
+            Result.Success(
+                TeachingOptionChain.build(
+                    symbol = symbol,
+                    expiry = expiry,
+                    liveSpot = null,
                 )
             )
         }
@@ -1095,20 +1109,19 @@ open class TradingRepository(private val database: BYSELDatabase) {
         return try {
             val response = apiService.getFuturesContracts(symbol = symbol)
             if (response.contracts.isEmpty() || response.source.equals("missing", ignoreCase = true)) {
-                Result.Error(
-                    response.notes.firstOrNull()
-                        ?: "The exchange futures list did not load. Tap Load Contracts to retry.",
+                // Same reasoning as the option chain: keep the paper-trading path
+                // usable on a teaching board anchored to whatever spot we got.
+                Result.Success(
+                    TeachingFutures.build(
+                        symbol = symbol,
+                        liveSpot = response.spot.takeIf { it > 0.0 },
+                    )
                 )
             } else {
                 Result.Success(response)
             }
         } catch (e: Exception) {
-            Result.Error(
-                NetworkErrorMessages.forException(
-                    e,
-                    "The exchange futures list did not load. Tap Load Contracts to retry.",
-                )
-            )
+            Result.Success(TeachingFutures.build(symbol = symbol, liveSpot = null))
         }
     }
 
@@ -1117,12 +1130,23 @@ open class TradingRepository(private val database: BYSELDatabase) {
             val response = apiService.previewFuturesTicket(request)
             Result.Success(response)
         } catch (e: Exception) {
-            Result.Error(
-                NetworkErrorMessages.forException(
-                    e,
-                    "The exchange futures contract did not load, so this paper ticket has no price.",
+            // Keep the paper ticket usable on the teaching board rather than
+            // leaving the learner with a dead end.
+            try {
+                Result.Success(
+                    TeachingFutures.preview(
+                        request,
+                        TeachingFutures.build(symbol = request.symbol, liveSpot = null),
+                    )
                 )
-            )
+            } catch (_: Exception) {
+                Result.Error(
+                    NetworkErrorMessages.forException(
+                        e,
+                        "The exchange futures contract did not load, so this paper ticket has no price.",
+                    )
+                )
+            }
         }
     }
 

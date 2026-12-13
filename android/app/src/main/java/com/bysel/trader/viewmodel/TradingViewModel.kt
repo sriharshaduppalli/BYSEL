@@ -3486,26 +3486,76 @@ class TradingViewModel(
             .take(6)
     }
 
+    private fun buildPaperOrderRowsForXray(): List<Map<String, String>> {
+        val rows = mutableListOf<Map<String, String>>()
+        _triggerOrders.value.take(5).forEach { t ->
+            val px = t.limitPrice ?: t.triggerPrice
+            rows.add(
+                mapOf(
+                    "symbol" to t.symbol,
+                    "side" to t.side,
+                    "qty" to t.qty.toString(),
+                    "order_price" to (px?.toString() ?: ""),
+                    "order_type" to t.orderType,
+                    "status" to t.status,
+                )
+            )
+        }
+        _holdings.value.filter { it.qty > 0 }.take(5).forEach { h ->
+            rows.add(
+                mapOf(
+                    "symbol" to h.symbol,
+                    "side" to "BUY",
+                    "qty" to h.qty.toString(),
+                    "order_price" to h.avgPrice.toString(),
+                    "order_type" to "HOLDING",
+                    "status" to "OPEN",
+                )
+            )
+        }
+        return rows.take(6)
+    }
+
+    fun reviewMyPaperOrders() {
+        askAi(
+            query = "Review my paper orders and suggest improvements",
+            includePaperOrders = true,
+        )
+    }
+
     // --- AI assistant ---
-    fun askAi(query: String) {
-        val cleanedQuery = query.trim()
+    fun askAi(
+        query: String,
+        orderSnapshotBase64: String? = null,
+        includePaperOrders: Boolean = false,
+    ) {
+        val cleanedQuery = query.trim().ifBlank {
+            if (!orderSnapshotBase64.isNullOrBlank()) "Analyze this screenshot" else ""
+        }
         if (cleanedQuery.isBlank()) return
 
         viewModelScope.launch {
             _aiLoading.value = true
-            _chatHistory.value = _chatHistory.value + ChatMessage(cleanedQuery, isUser = true)
+            val userBubbleText = if (!orderSnapshotBase64.isNullOrBlank()) {
+                if (cleanedQuery.isBlank()) "Screenshot attached" else "Screenshot attached · $cleanedQuery"
+            } else {
+                cleanedQuery
+            }
+            _chatHistory.value = _chatHistory.value + ChatMessage(userBubbleText, isUser = true)
 
             // Instant local path for greetings / chitchat — no network, no wake banner.
-            localSmallTalkReply(cleanedQuery)?.let { reply ->
-                _chatHistory.value = _chatHistory.value + ChatMessage(
-                    reply,
-                    isUser = false,
-                    source = "small-talk"
-                )
-                lastAiSuccessAtMs = System.currentTimeMillis()
-                refreshAiColdStartFlag()
-                _aiLoading.value = false
-                return@launch
+            if (orderSnapshotBase64.isNullOrBlank() && !includePaperOrders) {
+                localSmallTalkReply(cleanedQuery)?.let { reply ->
+                    _chatHistory.value = _chatHistory.value + ChatMessage(
+                        reply,
+                        isUser = false,
+                        source = "small-talk"
+                    )
+                    lastAiSuccessAtMs = System.currentTimeMillis()
+                    refreshAiColdStartFlag()
+                    _aiLoading.value = false
+                    return@launch
+                }
             }
 
             // Build context only for real market prompts.
@@ -3576,10 +3626,23 @@ class TradingViewModel(
                 )
             }
 
+            val hasSnapshot = !orderSnapshotBase64.isNullOrBlank()
+            val isOrderXray = hasSnapshot ||
+                includePaperOrders ||
+                cleanedQuery.lowercase().contains("review my") && cleanedQuery.lowercase().contains("order")
+            // When a screenshot is attached, the image is the subject. Sending the
+            // paper book alongside it would let unrelated pending orders stand in
+            // for whatever the user actually photographed.
+            val paperRows = if (isOrderXray && !hasSnapshot) {
+                buildPaperOrderRowsForXray().ifEmpty { null }
+            } else {
+                null
+            }
+
             // Indian Stock LLM is the app assistant. On-device Gemma and Groq
             // only run if that path fails.
             when (val r = repository.aiAsk(
-                prompt,
+                if (isOrderXray) cleanedQuery else prompt,
                 buildConversationHistory(),
                 tier = "fast",
                 watchlist = _watchlist.value
@@ -3589,6 +3652,8 @@ class TradingViewModel(
                     .take(24)
                     .ifEmpty { null },
                 screenContext = screen.toRequestMap() + deskForAsk(screen),
+                orderSnapshotBase64 = orderSnapshotBase64,
+                orderRows = paperRows,
             )) {
                 is Result.Success -> {
                     lastAiSuccessAtMs = System.currentTimeMillis()

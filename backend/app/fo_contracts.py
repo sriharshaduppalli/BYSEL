@@ -12,6 +12,7 @@ step with NSE circulars; the last review is recorded below.
 """
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 from typing import Iterable, Optional
 
@@ -51,6 +52,12 @@ KNOWN_LOT_SIZES: dict[str, int] = {
 
 WEEKLY_INDEXES = {"NIFTY", "NIFTY50"}
 _EXPIRY_WEEKDAY = 1  # Tuesday (Monday == 0)
+_MONTHS = (
+    "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+    "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
+)
+# NSE weekly month code: 1–9, then O/N/D. Not the three-letter month.
+_WEEKLY_MONTH_CODE = ("1", "2", "3", "4", "5", "6", "7", "8", "9", "O", "N", "D")
 
 
 def lot_size_for(symbol: str, spot: float) -> int:
@@ -99,6 +106,45 @@ def next_expiry_for(symbol: str, today: Optional[date] = None, holidays: Iterabl
         return this_month
     year, month = (today.year + 1, 1) if today.month == 12 else (today.year, today.month + 1)
     return monthly_expiry(year, month, holidays)
+
+
+def _contract_root(underlying: str) -> str:
+    root = re.sub(r"[^A-Z0-9]", "", (underlying or "").strip().upper())
+    if not root:
+        raise ValueError("Underlying is required")
+    return root
+
+
+def nse_future_symbol(underlying: str, expiry: date) -> str:
+    """Exchange futures tradingsymbol: ROOT + YY + MMM + FUT, e.g. RELIANCE26JANFUT."""
+    root = _contract_root(underlying)
+    return f"{root}{expiry.year % 100:02d}{_MONTHS[expiry.month - 1]}FUT"
+
+
+def nse_option_symbol(underlying: str, expiry: date, strike: int, right: str) -> str:
+    """Exchange option tradingsymbol.
+
+    Monthly, and every stock contract: ROOT + YY + MMM + STRIKE + CE/PE
+    (RELIANCE26JAN1600CE). A NIFTY weekly that is not that month's last
+    Tuesday uses ROOT + YY + month-code + DD + STRIKE + CE/PE
+    (NIFTY26D1524500CE).
+    """
+    root = _contract_root(underlying)
+    kind = (right or "").strip().upper()
+    if kind in {"CALL", "CE", "C"}:
+        opt = "CE"
+    elif kind in {"PUT", "PE", "P"}:
+        opt = "PE"
+    else:
+        raise ValueError("Right must be CALL or PUT")
+    if int(strike) <= 0:
+        raise ValueError("Strike must be positive")
+    yy = f"{expiry.year % 100:02d}"
+    strike_i = int(strike)
+    if root in WEEKLY_INDEXES and expiry != monthly_expiry(expiry.year, expiry.month):
+        code = _WEEKLY_MONTH_CODE[expiry.month - 1]
+        return f"{root}{yy}{code}{expiry.day:02d}{strike_i}{opt}"
+    return f"{root}{yy}{_MONTHS[expiry.month - 1]}{strike_i}{opt}"
 
 
 def expiry_note(symbol: str) -> str:

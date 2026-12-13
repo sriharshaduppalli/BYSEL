@@ -26,9 +26,18 @@ internal val EDUCATIONAL_SPOT = mapOf(
 )
 
 object TeachingOptionChain {
-    fun build(symbol: String, expiry: String): OptionChainResponse {
+    /**
+     * Build a classroom chain.
+     *
+     * [liveSpot] is used when the caller already has a real underlying print
+     * (the exchange often serves spot even when the option chain 403s). Passing
+     * it keeps the strikes anchored to reality and lets the badge say
+     * "spot delayed" instead of "spot illustrative".
+     */
+    fun build(symbol: String, expiry: String, liveSpot: Double? = null): OptionChainResponse {
         val raw = symbol.trim().uppercase()
-        val spot = EDUCATIONAL_SPOT[raw] ?: 1_000.0
+        val hasLiveSpot = liveSpot != null && liveSpot > 0.0
+        val spot = if (hasLiveSpot) liveSpot!! else (EDUCATIONAL_SPOT[raw] ?: 1_000.0)
         val step = when {
             spot >= 1_000 -> 50.0
             spot >= 300 -> 20.0
@@ -78,7 +87,11 @@ object TeachingOptionChain {
             notes = listOf(
                 "Teaching chain — live exchange chain unavailable.",
                 "PCR / IV skew are computed on this educational board — verify with your broker.",
-                "Spot is illustrative because a live index print was unavailable.",
+                if (hasLiveSpot) {
+                    "Spot is the delayed underlying print for $raw; strikes and premiums are modelled around it."
+                } else {
+                    "Spot is illustrative because a live index print was unavailable."
+                },
             ),
         )
     }

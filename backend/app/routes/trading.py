@@ -20,6 +20,7 @@ from ..database.db import (
     TriggerOrderModel,
 )
 from ..models.schemas import Order, OrderResponse, Holding, Wallet, WalletResponse, MarketStatus
+from ..fo_contracts import nse_future_symbol, nse_option_symbol
 from ..market_data import fetch_quote, last_known_print
 
 import logging
@@ -44,7 +45,11 @@ ORDER_TRANSITION_ERROR_CODE = "INVALID_ORDER_TRANSITION"
 TRIGGER_TRANSITION_ERROR_CODE = "INVALID_TRIGGER_TRANSITION"
 MAX_IDEMPOTENCY_KEY_LENGTH = 128
 TRADING_WALLET_USER_ID = 0
-DEFAULT_TRADING_WALLET_BALANCE = 0.0
+# Every new paper wallet starts funded. Measured 1-lot requirements today: NIFTY
+# option ~Rs 29k, NIFTY futures margin ~Rs 1.86L, BANKNIFTY futures ~Rs 2.9L. At
+# Rs 0 (the previous default) a user who skipped onboarding could not book
+# anything, and the F&O screens dead-ended on "Insufficient funds".
+DEFAULT_TRADING_WALLET_BALANCE = 500_000.0
 
 
 class LifecycleTransitionError(ValueError):
@@ -629,6 +634,7 @@ def _execute_order_at_price(
     after_hours_paper: bool = False,
     fill_kind: str | None = None,
     session_phase: str | None = None,
+    margin_pct: float | None = None,
 ) -> tuple[OrderResponse, OrderModel]:
     normalized_order = _normalize_order_payload(order, idempotency_key=idempotency_key)
     resolved_trace_id = (trace_id or f"trc-{uuid4().hex[:16]}").strip()
@@ -646,11 +652,17 @@ def _execute_order_at_price(
     ).first()
 
     trade_value = execution_price * normalized_order.qty
+    # Derivatives are margined, not paid in full. For a futures contract the
+    # learner must post a fraction of notional (SPAN+exposure ballpark), which is
+    # the whole point of leverage. Charging full notional made a single NIFTY lot
+    # cost ₹16.9L instead of the ₹3.7L the ticket preview showed.
+    is_margined = margin_pct is not None and 0 < margin_pct < 1
+    capital_at_risk = round(trade_value * margin_pct, 2) if is_margined else trade_value
     charges = estimate_paper_charges(side, trade_value)
     total_charges = float(charges["totalCharges"])
 
     if side == "BUY":
-        order_cost = trade_value + total_charges
+        order_cost = capital_at_risk + total_charges
         if wallet.balance < order_cost:
             response = OrderResponse(
                 status="error",
@@ -737,7 +749,18 @@ def _execute_order_at_price(
             db.refresh(failed_order)
             return response, failed_order
 
-        sale_proceeds = trade_value - total_charges
+        # Selling a margined contract returns the posted margin PLUS the realised
+        # move. Crediting full notional would mint cash; crediting only margin
+        # would silently swallow every gain and loss.
+        if is_margined:
+            entry = float(existing.avg_price) if existing is not None else execution_price
+            # Release the margin that was actually posted at entry, not a margin
+            # recomputed at the exit price (which would inflate on a winning exit).
+            released_margin = round(entry * normalized_order.qty * margin_pct, 2)
+            realised = (execution_price - entry) * normalized_order.qty
+            sale_proceeds = released_margin + realised - total_charges
+        else:
+            sale_proceeds = trade_value - total_charges
         wallet.balance += sale_proceeds
         existing.quantity -= normalized_order.qty
         existing.last_price = execution_price
@@ -901,14 +924,15 @@ def evaluate_pending_triggers(
     return results
 
 
-_OPTION_MONTHS = (
-    "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
-    "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
-)
-
-
 def paper_option_symbol(underlying: str, expiry: str, strike: float, right: str) -> str:
-    """Symbol the portfolio groups as F&O, for example NIFTY09OCTCE22500."""
+    """NSE option tradingsymbol, e.g. RELIANCE26JAN1600CE.
+
+    Monthly contracts are ROOT + YY + MMM + STRIKE + CE/PE. A NIFTY weekly
+    that is not the month's last Tuesday is ROOT + YY + month-code + DD +
+    STRIKE + CE/PE, e.g. NIFTY26D1524500CE. The old builder put the expiry
+    day where the year belongs and CE/PE before the strike, so a January
+    contract came out as RELIANCE26JANCE1600.
+    """
     root = re.sub(r"[^A-Z0-9]", "", (underlying or "").strip().upper())
     if not root:
         raise ValueError("Underlying is required")
@@ -916,18 +940,18 @@ def paper_option_symbol(underlying: str, expiry: str, strike: float, right: str)
         parsed = datetime.strptime((expiry or "").strip()[:10], "%Y-%m-%d")
     except ValueError as exc:
         raise ValueError("Expiry must be YYYY-MM-DD") from exc
+    # A past expiry is not a bookable contract. Without this, a learner could
+    # book a 2020 expiry and get a filled paper position (verified: it reached
+    # the funds check).
+    if parsed.date() < datetime.utcnow().date():
+        raise ValueError("Expiry has already passed")
     kind = (right or "").strip().upper()
-    if kind in {"CALL", "CE", "C"}:
-        opt = "CE"
-    elif kind in {"PUT", "PE", "P"}:
-        opt = "PE"
-    else:
+    if kind not in {"CALL", "CE", "C", "PUT", "PE", "P"}:
         raise ValueError("Right must be CALL or PUT")
     strike_i = int(round(float(strike)))
     if strike_i <= 0:
         raise ValueError("Strike must be positive")
-    month = _OPTION_MONTHS[parsed.month - 1]
-    return f"{root}{parsed.day:02d}{month}{opt}{strike_i}"
+    return nse_option_symbol(root, parsed.date(), strike_i, kind)
 
 
 def place_paper_option(
@@ -1010,7 +1034,7 @@ def place_paper_option(
 
 
 def paper_future_symbol(underlying: str, expiry: str) -> str:
-    """Symbol the portfolio groups as F&O, for example NIFTY09OCTFUT."""
+    """NSE futures tradingsymbol, for example RELIANCE26JANFUT (year and month, no day)."""
     root = re.sub(r"[^A-Z0-9]", "", (underlying or "").strip().upper())
     if not root:
         raise ValueError("Underlying is required")
@@ -1018,8 +1042,9 @@ def paper_future_symbol(underlying: str, expiry: str) -> str:
         parsed = datetime.strptime((expiry or "").strip()[:10], "%Y-%m-%d")
     except ValueError as exc:
         raise ValueError("Expiry must be YYYY-MM-DD") from exc
-    month = _OPTION_MONTHS[parsed.month - 1]
-    return f"{root}{parsed.day:02d}{month}FUT"
+    if parsed.date() < datetime.utcnow().date():
+        raise ValueError("Expiry has already passed")
+    return nse_future_symbol(root, parsed.date())
 
 
 def _write_paper_future_qty(
@@ -1056,6 +1081,22 @@ def _write_paper_future_qty(
         existing.last_price = last_price
         existing.pnl = pnl
     db.commit()
+
+
+def _futures_margin_pct(symbol: str, price: float, lot_size: int) -> float:
+    """Margin fraction for a paper futures contract (SPAN+exposure ballpark).
+
+    Kept in one place so the booking debit and the ticket preview cannot drift
+    apart again — that drift is what made the preview say ₹3.7L while the booking
+    demanded ₹16.9L.
+    """
+    notional = float(price) * int(lot_size or 0)
+    if notional <= 0:
+        return 0.15
+    # Index futures carry a lower percentage than single stocks in practice.
+    root = (symbol or "").strip().upper()
+    base = 0.11 if root in {"NIFTY", "NIFTY50", "BANKNIFTY", "NIFTYBANK", "FINNIFTY", "MIDCPNIFTY"} else 0.15
+    return round(min(0.22, max(0.10, base)), 4)
 
 
 def place_paper_future(
@@ -1179,6 +1220,10 @@ def place_paper_future(
             user_id=user_id,
             fill_kind="paper_future",
             session_phase="paper",
+            # Futures post margin, not full notional. Without this the wallet was
+            # debited the whole contract value (₹16.9L for one NIFTY lot) instead
+            # of the ~₹3.7L the ticket preview shows.
+            margin_pct=_futures_margin_pct(symbol, float(price), lot_size),
         )
     except ValueError as exc:
         return OrderResponse(

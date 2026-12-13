@@ -18,6 +18,22 @@ def test_extract_symbol_recognizes_bse_code_and_prefix():
     assert extract_symbol_from_query("BSE:ABB outlook").upper() == "ABB"
 
 
+def test_extract_symbol_ignores_commodity_oil_phrases():
+    import pytest
+
+    from app import stock_enricher as se
+
+    se._load_nse_equity_map()
+    if not se._NSE_EQUITY_MAP:
+        pytest.skip("NSE equity list unavailable; OIL cannot be catalog-verified here")
+    # "crude oil" is the barrel, not Oil India — even with the NSE catalog loaded.
+    assert extract_symbol_from_query("How does crude oil price rise impact Indian market sectors?") is None
+    assert extract_symbol_from_query("brent crude oil outlook") is None
+    # An explicit ALL-CAPS ticker or stock context still resolves.
+    assert extract_symbol_from_query("OIL chart") == "OIL"
+    assert extract_symbol_from_query("oil share price") == "OIL"
+
+
 def test_extract_symbol_ignores_beginners_literacy_word():
     assert extract_symbol_from_query("Teach stop-loss for beginners") is None
     assert extract_symbol_from_query("How should beginners do long-term investing in Indian stocks?") is None
@@ -41,7 +57,19 @@ def test_extract_symbol_ignores_wait_action_label():
     ) is None
 
 
+def _bse_source_reachable() -> bool:
+    """The BSE equity tests need the live BSE list; corporate networks often 403 it."""
+    from app import stock_enricher as se
+
+    se._load_bse_equity_map()
+    return bool(se._BSE_BY_CODE)
+
+
 def test_catalog_includes_bse_code_and_nse_symbol():
+    import pytest
+
+    if not _bse_source_reachable():
+        pytest.skip("BSE equity API unreachable from this network (403)")
     market_data.invalidate_stock_catalog()
     catalog = market_data.get_stock_catalog()
     assert "INFY" in catalog
@@ -52,6 +80,10 @@ def test_catalog_includes_bse_code_and_nse_symbol():
 
 
 def test_lookup_bse_listing_reliance_code():
+    import pytest
+
+    if not _bse_source_reachable():
+        pytest.skip("BSE equity API unreachable from this network (403)")
     rec = lookup_bse_listing("500325")
     assert rec is not None
     assert rec.get("code") == "500325"
@@ -59,8 +91,12 @@ def test_lookup_bse_listing_reliance_code():
 
 
 def test_resolve_analysis_symbol_maps_dual_listed_bse_code():
+    import pytest
+
     from app.stock_enricher import format_symbol_display, resolve_analysis_symbol
 
+    if not _bse_source_reachable():
+        pytest.skip("BSE equity API unreachable from this network (403)")
     assert resolve_analysis_symbol("500325") == "RELIANCE"
     assert resolve_analysis_symbol("BSE:500325") == "RELIANCE"
     assert "BSE:500325" in format_symbol_display("500325")

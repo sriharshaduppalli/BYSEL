@@ -1448,7 +1448,11 @@ def register(user: UserRegister, request: Request):
 
         stage = "init_wallet"
         try:
-            wallet = WalletModel(user_id=user_id, balance=0.0)
+            # Fund the paper wallet at registration so F&O practice is usable
+            # immediately (a 1-lot NIFTY future needs ~Rs 1.86L margin).
+            from .trading import DEFAULT_TRADING_WALLET_BALANCE as _START_BALANCE
+
+            wallet = WalletModel(user_id=user_id, balance=_START_BALANCE)
             db.add(wallet)
             db.commit()
         except Exception as exc:
@@ -2506,9 +2510,11 @@ def verify_otp(request: VerifyOTPRequest, req: Request = None):
                 db.refresh(user)
 
                 # Create wallet for new user
+                from .trading import DEFAULT_TRADING_WALLET_BALANCE as _START_BALANCE
+
                 wallet = WalletModel(
                     user_id=user.id,
-                    balance=0.0,
+                    balance=_START_BALANCE,
                     updated_at=now
                 )
                 db.add(wallet)
@@ -2621,9 +2627,11 @@ def firebase_phone_auth(request: FirebasePhoneAuthRequest, req: Request = None):
                 db.commit()
                 db.refresh(user)
 
+                from .trading import DEFAULT_TRADING_WALLET_BALANCE as _START_BALANCE
+
                 wallet = WalletModel(
                     user_id=user.id,
-                    balance=0.0,
+                    balance=_START_BALANCE,
                     updated_at=now,
                 )
                 db.add(wallet)

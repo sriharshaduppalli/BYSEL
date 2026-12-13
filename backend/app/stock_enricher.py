@@ -1017,6 +1017,18 @@ def _should_skip_catalog_token(
         return True
     if _is_standalone_ticker_ask(query, tok):
         return False
+    # Commodity phrases shadow a listed ticker: "crude oil" is the barrel, not
+    # Oil India. Same rule symbol_linker applies — the ALL-CAPS ticker or an
+    # explicit stock context ("oil share") is still honoured.
+    if tok == "OIL" and re.search(
+        r"\b(crude|brent|wti|palm|edible|cooking)\s+oil\b", (query or "").lower()
+    ) and not (
+        # Caps check must use the ORIGINAL query — q_up is uppercased, so
+        # "crude oil" would trivially match it.
+        re.search(r"(?<![A-Za-z])OIL(?![A-Za-z])", (query or ""))
+        or re.search(r"\boil\s+(share|shares|stock|stocks)\b", (query or "").lower())
+    ):
+        return True
     if tok in _ENGLISH_MF_TICKER_COLLISIONS:
         return True
     return _is_mutual_fund_or_etf_name(_catalog_entry_name(tok, catalog))
@@ -1626,9 +1638,13 @@ def extract_symbol_from_query(query: str) -> Optional[str]:
     # Step 4: fuzzy matching fallback for typos (e.g., "RELIANGE" → "RELIANCE")
     from difflib import get_close_matches
     extracted_tokens = re.findall(r'\b[A-Za-z0-9\-]{3,10}\b', query.upper())
+    commodity_oil = bool(re.search(r"\b(crude|brent|wti|palm|edible|cooking)\s+oil\b", q_lower))
     if extracted_tokens:
         for token in extracted_tokens:
             if token in _SKIP:
+                continue
+            if commodity_oil and token == "OIL" and not re.search(r"(?<![A-Za-z])OIL(?![A-Za-z])", query):
+                # "brent crude oil outlook" must not fuzzy-resolve to Oil India.
                 continue
             candidates = get_close_matches(token, list(_NAME_TO_SYMBOL.values()), n=1, cutoff=0.92)
             if candidates:

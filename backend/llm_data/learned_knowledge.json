@@ -52,8 +52,8 @@
   },
   {
     "id": "learned_ans_cf5a5711a3d5129b",
-    "title": "Grounded answer note: Compare TCS and INFY",
-    "content": "Educational retrieved note for «Compare TCS and INFY» (intent=compare, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1, bysel_builtin_v2). **Comparison scorecard (educational)**\n\n| Stock | Price | RSI | Trend | P/E | P/B | ROE% | Mcap | Notes |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| TCS | 2452.7 | 62.98 | neutral | 15.27 | 5.19 | 32.00 | ₹4.8 lakh crore | momentum OK |\n| INFY | 1175.1 | 66.00 | neutral | 15.27 | 5.19 | 32.00 | ₹4.8 lakh crore | momentum OK |\n\n**Fundamental detail**\n• **TCS**: P/E=15.27 | P/B=5.19 | ROE=32.00% | EPS=76.97 | Div=4.25% | Mcap=₹4.8 lakh crore\n• **INFY**: P/E=15.27 | P/B=5.19 | ROE=32.00% | EPS=76.97 | Div=4.25% | Mcap=₹4.8 lakh crore\n\n**Bias (paper):** TCS currently screens cleaner on available RSI/trend/P/E/ROE cues — still verify guidance and valuation vs history.\n\nDo not pick solely on lower P/E — prefer growth durability + cleaner technicals for your horizon.\n_Grounded by BYSEL Indian Stock LLM — educational only._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "title": "Grounded answer note: compare tcs and infy",
+    "content": "Educational retrieved note for «compare tcs and infy» (intent=compare, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1, bysel_builtin_v2). **Comparison scorecard (educational)**\n\n| Stock | Price | RSI | Trend | P/E | P/B | ROE% | Mcap | Notes |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| TCS | 2646.6 | 60.66 | strong_bullish | 18.55 | 8.05 | 45.57 | ₹9.6 lakh crore | momentum OK |\n| INFY | 1204.0 | 57.31 | neutral | 16.03 | 5.00 | 29.95 | ₹4.9 lakh crore | momentum OK |\n\n**Fundamental detail**\n• **TCS**: P/E=18.55 | P/B=8.05 | ROE=45.57% | EPS=n/a | Div=n/a | Mcap=₹9.6 lakh crore\n• **INFY**: P/E=16.03 | P/B=5.00 | ROE=29.95% | EPS=n/a | Div=n/a | Mcap=₹4.9 lakh crore\n\n**Bias (paper):** TCS currently screens cleaner on available RSI/trend/P/E/ROE cues — still verify guidance and valuation vs history.\n\nDo not pick solely on lower P/E — prefer growth durability + cleaner technicals for your horizon.\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
     "tags": [
       "compare",
       "education"
@@ -770,14 +770,11 @@
   },
   {
     "id": "learned_ans_6a1e815e1841645c",
-    "title": "Grounded answer note: Should I buy RELIANCE?",
-    "content": "Educational retrieved note for «Should I buy RELIANCE?» (intent=price_action, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1). **RELIANCE** — Reliance Industries Limited — paper-practice view\n\n**Direct answer:** HOLD / wait — no clear edge yet\n**Why:** Wilder RSI 58.60 mid-healthy; MACD hist +5.05; EV/EBITDA 10.77 not stretched\n\n**Action:** HOLD (score -1, confidence 0.72, swing)\n• Meaning: No clear edge — stay flat or keep what you have (paper)\n• Entry zone: 1295.7 – 1339.7\n• Stop: 1299.3 | Target 1: 1388.1 | Target 2: 1423.6\n• Risk/reward: 1.50 | suggested qty (risk budget): 140\n• Risk frame (3-5-7): ≤3% capital risk / trade · ≤5% total open risk · prefer ~7%+ favorable room on winners (paper checklist)\n• Invalidation: Close below stop 1299.3\n\n**Action legend (paper practice):** BUY = fresh long · ACCUMULATE = staged adds on dips · HOLD = no clear edge · TRIM = lighten/reduce on strength · SELL = exit/avoid · WAIT = skip until setup improves\n\n**Sentiment analysis:**\n• Overall: **Neutral** (score +0.04, confidence 0.92)\n• Read: Supports: RSI 59 bullish momentum; MACD hist +5.05 (bullish); 20d ROC +2.1% | Drags: Supertrend bearish\n• News headlines: Neutral\n• Momentum (RSI): RSI 59 bullish momentum\n• Trend: Supertrend bearish\n• MACD: MACD hist +5.05 (bullish)\n• News mix: Positive 25% / Neutral 50% / Negative 25%\n  – Reliance Industries executives to meet investors at Emkay Confluence 2026\n  – Indian equity benchmarks steady, rise in financials counters Mideast flare-up\n\n**News & trends:**\n• Sector/tape cue: Neutral (stock +2.1% in 1 month)\n• Reliance Industries executives to meet investors at Emkay Confluence 2026\n• Indian equity benchmarks steady, rise in financials counters Mideast flare-up\n• Is I… Informational only — not investment advice and not a guaranteed return.",
+    "title": "Grounded answer note: should i buy reliance?",
+    "content": "Educational retrieved note for «should i buy reliance?» (intent=price_action, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1). **RELIANCE** — Reliance Industries Limited — paper buy plan\n**Your ask:** Should I buy RELIANCE?\n\n**Direct answer:** BUY bias (paper) — wait for entry zone\n**Why:** RSI 65.78 shows bullish momentum; Supertrend bullish @ 1146.9; MACD hist +8.66\n\n**Action:** BUY (swing)\n• Meaning: Fresh long bias — look for entries in the zone (paper)\n• Entry zone: 1266.4 – 1300.0\n• Stop: 1248.1 | Target 1: 1377.9 | Target 2: 1429.8\n• Risk/reward: 1.50 | suggested qty (risk budget): 96\n• Risk frame (3-5-7): ≤3% capital risk / trade · ≤5% total open risk · prefer ~7%+ favorable room on winners (paper checklist)\n• Invalidation: Close below stop 1248.1\n\n**Action legend (paper practice):** BUY = fresh long · ACCUMULATE = staged adds on dips · HOLD = no clear edge · TRIM = lighten/reduce on strength · SELL = exit/avoid · WAIT = skip until setup improves\n\n**Paper ticket:**\nConsider buying 96 shares of RELIANCE (paper practice only).\n\n**Context awareness:**\n• Tone cue: time-sensitive ask — prefer staged size and hard stops.\n\n**Sentiment:**\n• Overall: **Bullish** (+0.46, confidence 0.94)\n• Read: Supports: Positive; RSI 66 bullish momentum; Supertrend bullish\n• News headlines: Positive\n• Momentum (RSI): RSI 66 bullish momentum\n• Trend: Supertrend bullish\n• MACD: MACD hist +8.66 (bullish)\n\n**News & catalysts:**\n• Sector/tape cue: Bullish (stock +11.3% in 1 month)\n• (neutral) India's Reliance posts best day in over six years as oil business, Jio Platforms lift outlook\n• (neutral) Reliance earnings, lower oil prices power India's Sensex to near two-month high\n\n**Key levels & tape:**\n• Price: 1300.0\n• RSI… Informational only — not investment advice and not a guaranteed return.",
     "tags": [
       "price_action",
-      "education",
-      "sentiment",
-      "news",
-      "live_context"
+      "education"
     ],
     "source": "learned_answer_v1"
   },
@@ -797,14 +794,11 @@
   },
   {
     "id": "learned_ans_1537c02986508537",
-    "title": "Grounded answer note: Should I buy TCS?",
-    "content": "Educational retrieved note for «Should I buy TCS?» (intent=price_action, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1). **TCS** — Tata Consultancy Services Limited — paper-practice view\n\n**Direct answer:** BUY bias (paper) — wait for entry zone\n**Why:** Wilder RSI 62.98 bullish momentum; Bandwidth expansion with upper-half price; Supertrend bullish @ 2261.4\n\n**Action:** BUY (score 9, confidence 0.72, swing)\n• Meaning: Fresh long bias — look for entries in the zone (paper)\n• Entry zone: 2415.9 – 2452.7\n• Stop: 2350.4 | Target 1: 2606.1 | Target 2: 2708.4\n• Risk/reward: 1.50 | suggested qty (risk budget): 48\n• Risk frame (3-5-7): ≤3% capital risk / trade · ≤5% total open risk · prefer ~7%+ favorable room on winners (paper checklist)\n• Invalidation: Close below stop 2350.4\n\n**Action legend (paper practice):** BUY = fresh long · ACCUMULATE = staged adds on dips · HOLD = no clear edge · TRIM = lighten/reduce on strength · SELL = exit/avoid · WAIT = skip until setup improves\n\n**Sentiment analysis:**\n• Overall: **Mildly bullish** (score +0.28, confidence 0.94)\n• Read: Supports: RSI 63 bullish momentum; Supertrend bullish; MACD hist +11.12 (bullish)\n• News headlines: Neutral\n• Momentum (RSI): RSI 63 bullish momentum\n• Trend: Supertrend bullish\n• MACD: MACD hist +11.12 (bullish)\n• News mix: Positive 12% / Neutral 62% / Negative 25%\n  – Tata Consultancy Services Limited (TCS.BO) stock price, news, quote and history\n  – TCS Share Price Today - Tata Consultancy Services on NSE/BSE\n\n**News & trends:**\n• Sector/tape cue: Bullish (stock +19.2% in 1 month)\n• Tata Consultancy Services Limited (TCS.BO) stock price, news, quote and history\n• TCS Share Price Today - Tata Consultancy Services on NSE/BSE\n• TCS Sh… Informational only — not investment advice and not a guaranteed return.",
+    "title": "Grounded answer note: should i buy tcs?",
+    "content": "Educational retrieved note for «should i buy tcs?» (intent=price_action, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1). **TCS** — Tata Consultancy Services Limited — paper buy plan\n**Your ask:** Should I buy TCS?\n\n**Direct answer:** BUY bias (paper) — wait for entry zone\n**Why:** RSI 64.16 shows bullish momentum; Bandwidth expansion with upper-half price; Supertrend bullish @ 2332.4\n\n**Action:** BUY (swing)\n• Meaning: Fresh long bias — look for entries in the zone (paper)\n• Entry zone: 2398.6 – 2460.0\n• Stop: 2347.0 | Target 1: 2629.5 | Target 2: 2667.7\n• Risk/reward: 1.50 | suggested qty (risk budget): 44\n• Risk frame (3-5-7): ≤3% capital risk / trade · ≤5% total open risk · prefer ~7%+ favorable room on winners (paper checklist)\n• Invalidation: Close below stop 2347.0\n\n**Action legend (paper practice):** BUY = fresh long · ACCUMULATE = staged adds on dips · HOLD = no clear edge · TRIM = lighten/reduce on strength · SELL = exit/avoid · WAIT = skip until setup improves\n\n**Paper ticket:**\nConsider buying 44 shares of TCS (paper practice only).\n\n**Context awareness:**\n\n**Sentiment:**\n• Overall: **Mildly bullish** (+0.39, confidence 0.94)\n• Read: Supports: Neutral; RSI 64 bullish momentum; Supertrend bullish\n• News headlines: Neutral\n• Momentum (RSI): RSI 64 bullish momentum\n• Trend: Supertrend bullish\n• MACD: MACD hist +27.48 (bullish)\n\n**News & catalysts:**\n• Sector/tape cue: Bullish (stock +19.4% in 1 month)\n• (neutral) Tata Consultancy Services Limited (TCS.NS) stock price, news, quote and history\n• (neutral) Tata Consultancy Services (NSEI:TCS) Stock Forecast & Analyst Predictions\n• (neutral) Stocks to watch, Oct 9: Hexaware Tech, TCS, Infosys, HCLTech, Wipro, ITC, JSW Steel, Cochin Shipya… Informational only — not investment advice and not a guaranteed return.",
     "tags": [
       "price_action",
-      "education",
-      "sentiment",
-      "news",
-      "live_context"
+      "education"
     ],
     "source": "learned_answer_v1"
   },
@@ -999,15 +993,12 @@
   },
   {
     "id": "learned_ans_3edd1b5bb63b126c",
-    "title": "Grounded answer note: ITC",
-    "content": "Educational retrieved note for «ITC» (intent=stock_analysis, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1, bysel_builtin_v1). **ITC** — ITC Limited — paper-practice view\n\n**Direct answer:** BUY bias (paper) — wait for entry zone\n**Why:** Wilder RSI 51.84 mid-healthy; Supertrend bullish @ 274.0; MACD hist +0.73\n\n**Action:** BUY (score 5, confidence 0.72, swing)\n• Entry zone: 281.8 – 286.1\n• Stop: 279.3 | Target 1: 296.3 | Target 2: 303.1\n• Risk/reward: 1.50 | suggested qty (risk budget): 734\n• Invalidation: Close below stop 279.3\n\n**Sentiment analysis:**\n• Overall: **Neutral** (score +0.09, confidence 0.92)\n• Read: Supports: Supertrend bullish; MACD hist +0.73 (bullish)\n• News headlines: Neutral\n• Momentum (RSI): RSI 52 neutral\n• Trend: Supertrend bullish\n• MACD: MACD hist +0.73 (bullish)\n• News mix: Positive 12% / Neutral 62% / Negative 25%\n  – ITC Limited's (NSE:ITC) Shares May Have Run Too Fast Too Soon\n  – Stock market fall: RVNL, ITC, Swiggy, Britannia among 70 stocks that hit 52-week low on NSE\n\n**News & trends:**\n• Sector/tape cue: Neutral (stock +1.5% in 1 month)\n• ITC Limited's (NSE:ITC) Shares May Have Run Too Fast Too Soon\n• Stock market fall: RVNL, ITC, Swiggy, Britannia among 70 stocks that hit 52-week low on NSE\n• ITC completes AGM notice despatch; e-voting begins July 19\n\n**Key levels & tape:**\n• Price: 286.1\n• RSI: 51.84 — neutral\n• Trend: neutral\n• Support: 275.0 | Resistance: 292.6\n• Stop idea: 279.3 | Target idea: 296.3\n• Supertrend: bullish | MACD hist: 0.73\n• Fundamentals: P/E=18.05, mcap=₹3.6 lakh crore, div=5.59%\n\n**Signal highlights:**\n• Sentiment Neutral (score +0.09)\n• Wilder RSI 52 — Neutral momentum, no directional RSI signal\n• Mixed MA signals — sideways consolidation,… Informational only — not investment advice and not a guaranteed return.",
+    "title": "Grounded answer note: itc",
+    "content": "Educational retrieved note for «itc» (intent=stock_analysis, citations=bysel_builtin_v1). **Stock analysis notes**\n\n• **FMCG and defence primers**: FMCG (HINDUNILVR, ITC, NESTLEIND, BRITANNIA) focuses on volume growth, rural recovery, and margins. Defence (HAL, BEL, BDL) is order-book and execution driven with government capex cycles — valuations can stay elevated on multi-year visibility.\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
     "tags": [
       "analysis",
       "technical",
-      "education",
-      "sentiment",
-      "news",
-      "live_context"
+      "education"
     ],
     "source": "learned_answer_v1"
   },
@@ -1946,6 +1937,940 @@
       "sentiment",
       "news",
       "live_context"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_7e84d98fc3397185",
+    "title": "Grounded answer note: what's on my watchlist?",
+    "content": "Educational retrieved note for «what's on my watchlist?» (intent=portfolio, citations=bysel_enrich_v1, bysel_builtin_v1). **On your list**\n\n• Holdings: none yet\n• Watchlist: TCS, HDFCBANK\n\nSymbols only — book last is not live P&L and we do not invent a return.\n_Educational paper book — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "portfolio",
+      "risk",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_8a5b1420ce6ac38f",
+    "title": "Grounded answer note: dividend date of infy",
+    "content": "Educational retrieved note for «dividend date of infy» (intent=events_news, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1, bysel_builtin_v2). **INFY — corporate actions**\n**Your ask:** Dividend date of INFY\n\nDated lines we store (pack + last Yahoo actions — not an NSE scrape):\n• Dividend: 2026-11-03 (₹26.0)\n• Dividend: 2026-06-10 (₹25.0)\n• Dividend: 2026-05-15\n• Dividend: 2025-10-27 (₹23.0)\n• Dividend: 2025-05-30 (₹22.0)\n• Dividend: 2024-10-29 (₹21.0)\n\nHolders generally need the stock before the ex-date for entitlement.\n_Educational calendar — not a corporate announcement._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "sebi",
+      "regulation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_4f5576513e937b49",
+    "title": "Grounded answer note: bull case vs bear case for hdfcbank",
+    "content": "Educational retrieved note for «bull case vs bear case for hdfcbank» (intent=compare, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1). **Comparison scorecard (educational)**\n\nYou asked **HDFCBANK**.\nLive tape loaded for **HDFCBANK** @ 692.8\n• RSI=40.85 | trend=bearish | P/E=15.14\nName a second ticker (e.g. `Compare TCS and INFY`) for a full scorecard.\n\nDo not pick solely on lower P/E — prefer growth durability + cleaner technicals for your horizon.\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "compare",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_e245cb23aa31ea71",
+    "title": "Grounded answer note: compare infy and tcs",
+    "content": "Educational retrieved note for «compare infy and tcs» (intent=compare, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1, bysel_builtin_v2). **Comparison scorecard (educational)**\n\n| Stock | Price | RSI | Trend | P/E | P/B | ROE% | Mcap | Notes |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| INFY | 1204.0 | 56.67 | neutral | 16.03 | 5.00 | 29.95 | ₹4.9 lakh crore | momentum OK |\n| TCS | 2646.6 | 60.70 | strong_bullish | 18.55 | 8.05 | 45.57 | ₹9.6 lakh crore | momentum OK |\n\n**Fundamental detail**\n• **INFY**: P/E=16.03 | P/B=5.00 | ROE=29.95% | EPS=n/a | Div=n/a | Mcap=₹4.9 lakh crore\n• **TCS**: P/E=18.55 | P/B=8.05 | ROE=45.57% | EPS=n/a | Div=n/a | Mcap=₹9.6 lakh crore\n\n**Bias (paper):** TCS currently screens cleaner on available RSI/trend/P/E/ROE cues — still verify guidance and valuation vs history.\n\nDo not pick solely on lower P/E — prefer growth durability + cleaner technicals for your horizon.\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "compare",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_4c75bd11bf78a65d",
+    "title": "Grounded answer note: infy vs tcs",
+    "content": "Educational retrieved note for «infy vs tcs» (intent=compare, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1, bysel_builtin_v2). **Comparison scorecard (educational)**\n\n| Stock | Price | RSI | Trend | P/E | P/B | ROE% | Mcap | Notes |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| INFY | 1153.8 | 63.83 | neutral | 15.36 | 4.80 | 29.95 | ₹4.7 lakh crore | momentum OK |\n| TCS | 2530.0 | 85.50 | neutral | 17.73 | 7.69 | 45.57 | ₹9.2 lakh crore | overbought risk |\n\n**Fundamental detail**\n• **INFY**: P/E=15.36 | P/B=4.80 | ROE=29.95% | EPS=75.10 | Div=4.51% | Mcap=₹4.7 lakh crore\n• **TCS**: P/E=17.73 | P/B=7.69 | ROE=45.57% | EPS=142.7 | Div=1.90% | Mcap=₹9.2 lakh crore\n\n**Bias (paper):** INFY currently screens cleaner on available RSI/trend/P/E/ROE cues — still verify guidance and valuation vs history.\n\nDo not pick solely on lower P/E — prefer growth durability + cleaner technicals for your horizon.\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "compare",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_e6cca58e74ea10c4",
+    "title": "Grounded answer note: forecast forecast bull case and bear case for hdfcbank",
+    "content": "Educational retrieved note for «forecast forecast bull case and bear case for hdfcbank» (intent=prediction, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1, bysel_builtin_v1). **HDFCBANK** — HDFC Bank Limited — scenario range\n**Your ask:** forecast forecast bull case and bear case for HDFCBANK\n\n**Not a price guarantee** — if/then bands from live support and resistance.\n• Spot: ₹692.8 | Trend: bearish | RSI 40.85\n• Near support / resistance: 686.9 / 739.6\n• Investment call: **SELL** (from tape + structure; not a guarantee)\n• If support holds: stay inside ₹670.2–₹715.4\n• If support breaks: next band toward ₹662.7 if nearby support gives way\n• Volatility band: ₹670.2–₹715.4\n• Tape bias (estimate): intraday bearish (~57%) · swing bearish (~56%)\n\nForecasts fail often near events — size from stop distance, not conviction.\n_Investment view from live tape + structure — not a SEBI RA guarantee._\n\n**Multi-horizon outlook (estimate, not a guarantee):**\n• Call: SELL\n• Intraday: bearish (~57%)\n• Swing: bearish (~56%)\n• Medium-term: bearish (~54%)\n• Key cues: Entity context: HDFCBANK (HDFC Bank Limited); Quant stance HOLD; Supertrend bearish; MACD histogram negative\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "prediction",
+      "forecast",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_d05f354995520ee3",
+    "title": "Grounded answer note: show my study note",
+    "content": "Educational retrieved note for «show my study note» (intent=general_query, citations=bysel_enrich_v1, bysel_builtin_v5, learned_feedback_v1). **Paper journal**\n\nSign in to read the paper journal.\n_Study notes are not paper orders._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "general_query",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_85e394d458d9e5af",
+    "title": "Grounded answer note: this line reliance",
+    "content": "Educational retrieved note for «this line reliance» (intent=stock_analysis, citations=live_quote_v1, instrument_master, bysel_enrich_v1). **Drawn line**\n\n• 2450.50 on the 1M window\nThat is the close you marked. It is not a target or a stop unless you say so.\n_The print is delayed._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_50008bde0f710c47",
+    "title": "Grounded answer note: nifty max pain",
+    "content": "Educational retrieved note for «nifty max pain» (intent=derivatives, citations=bysel_enrich_v1, bysel_nse_literacy_v2, bysel_builtin_v7, bysel_builtin_v1). **NIFTY option chain**\n\nThe exchange chain for 2026-11-03 did not load, so open interest, straddle cost, and max pain are not shown. NIFTY weekly contracts expire on Tuesday; monthly on the last Tuesday.\n_Paper study only. This is not a live order book._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "derivatives",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_121e1798ac5517d9",
+    "title": "Grounded answer note: open ipo (initial public offering) list",
+    "content": "Educational retrieved note for «open ipo (initial public offering) list» (intent=market_literacy, citations=bysel_enrich_v1, bysel_builtin_v3, bysel_builtin_v4, bysel_nse_literacy_v2). **IPO list**\n\nNo issue is on the list right now.\nGrey-market premium is not in this list.\n_Issue calendar for study — not an application path._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "market_literacy",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_1dda02497302d810",
+    "title": "Grounded answer note: what is expense ratio",
+    "content": "Educational retrieved note for «what is expense ratio» (intent=general_query, citations=bysel_builtin_v12, learned_feedback_v1, bysel_builtin_v5). **Indian market knowledge**\n\nAsk about a specific NSE/BSE symbol (e.g. “KAYNES sentiment”) or a market concept (e.g. “what is RSI?”).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "general_query",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_4d9a4c8b31089e61",
+    "title": "Grounded answer note: what is nav",
+    "content": "Educational retrieved note for «what is nav» (intent=market_literacy, citations=bysel_builtin_v12, bysel_nse_literacy_v2, learned_feedback_v1, bysel_builtin_v2). **NAV (Net Asset Value)**\n\n`NAV per unit = (Total assets − Total liabilities) / Outstanding units`\n\nAssets ≈ market value of holdings + cash + receivables (accrued dividends/interest). Liabilities ≈ fees/expenses owed. NAV is typically computed each business day.\n\n**Toy example:** stocks ₹50cr + bonds ₹10cr + cash ₹2cr + receivables ₹1cr − liabilities ₹3cr = ₹60cr net; ÷ 6cr units → **NAV ₹10**.\n\nNAV rises when holdings/income rise; falls when markets drop or expenses rise.\n\nA ‘high NAV’ fund is not automatically expensive vs a ‘low NAV’ fund — compare **returns, risk, and TER**, not NAV level.\n\n**Common mistake:** Preferring ₹10 NAV schemes because they ‘look cheap’.\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "market_literacy",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_4fb707d889d1fb38",
+    "title": "Grounded answer note: what is the price of reliance?",
+    "content": "Educational retrieved note for «what is the price of reliance?» (intent=price_action, citations=live_quote_v1, instrument_master, bysel_enrich_v1, learned_feedback_v1). **RELIANCE** — live quote\n**Your ask:** What is the price of RELIANCE?\n\n• Last: ₹1500.0\n\nAsk for technicals, news, valuation, or a paper trade plan if you need more depth.\n_Live quote snapshot — educational only._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "price_action",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_f9967cb96a172f43",
+    "title": "Grounded answer note: how much hai is tcs",
+    "content": "Educational retrieved note for «how much hai is tcs» (intent=price_action, citations=live_quote_v1, instrument_master, bysel_enrich_v1). **TCS** — Tata Consultancy Services Limited — live quote · how much now\n**Your ask:** how much hai TCS\n\n• Last: ₹2501.7\n• Support / Resistance: 2049.1 / 2625.0\n\nAsk for technicals, news, valuation, or a paper trade plan if you need more depth.\n_Live quote snapshot — educational only._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "price_action",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_989006022dd0f211",
+    "title": "Grounded answer note: infy ltp",
+    "content": "Educational retrieved note for «infy ltp» (intent=price_action, citations=live_quote_v1, instrument_master, bysel_enrich_v1, bysel_builtin_v2, bysel_builtin_v1). **INFY** — Infosys Limited — live quote\n**Your ask:** INFY LTP\n\n• Last: ₹1161.0\n• Support / Resistance: 990.1 / 1197.8\n\nAsk for technicals, news, valuation, or a paper trade plan if you need more depth.\n_Live quote snapshot — educational only._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "price_action",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_746386807fcc705f",
+    "title": "Grounded answer note: sbin price today",
+    "content": "Educational retrieved note for «sbin price today» (intent=stock_analysis, citations=live_quote_v1, instrument_master, bysel_enrich_v1). **SBIN** — State Bank of India — snapshot\n**Your ask:** SBIN price today\n\n**How it's doing:** Last ₹987.0 · trend bearish · RSI 65.80\n• Support / Resistance: 937.5 / 987.8\n\n**News & catalysts:**\n• Sector/tape cue: Bullish (stock +3.4% in 1 month)\n• (neutral) SBIN Share Price Today - State Bank of India on NSE/BSE\n• (positive) SBI Q2 preview: NII to rise 11-13%; margin to hold on lower FCNR(B) flows\n\nAsk “Should I buy SBIN?” if you want a paper entry, stop, and targets.\n_Educational snapshot — not a buy/sell call._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_536297fd034b0189",
+    "title": "Grounded answer note: hdfc bank quote",
+    "content": "Educational retrieved note for «hdfc bank quote» (intent=price_action, citations=live_quote_v1, instrument_master, bysel_enrich_v1). **HDFCBANK** — HDFC Bank Limited — live quote\n**Your ask:** HDFC bank quote\n\n• Last: ₹700.0\n• Support / Resistance: 669.2 / 734.9\n\nAsk for technicals, news, valuation, or a paper trade plan if you need more depth.\n_Live quote snapshot — educational only._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "price_action",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_bf41c28820d167be",
+    "title": "Grounded answer note: what main hdfcbank kharidun buy?",
+    "content": "Educational retrieved note for «what main hdfcbank kharidun buy?» (intent=price_action, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1, learned_feedback_v1). **HDFCBANK** — HDFC Bank Limited — paper buy plan\n**Your ask:** what main HDFCBANK kharidun?\n\n**Direct answer:** HOLD / wait — no clear edge yet\n**Why:** RSI 47.81 is mid-range; Earnings yield 6.54% supportive; PEG 0.72 reasonable vs growth\n\n**Action:** HOLD (swing)\n• Meaning: No clear edge — stay flat or keep what you have (paper)\n• Entry zone: 683.9 – 698.6\n• Stop: 678.8 | Target 1: 728.2 | Target 2: 749.4\n• Risk/reward: 1.33 | suggested qty (risk budget): 235\n• Risk frame (3-5-7): ≤3% capital risk / trade · ≤5% total open risk · prefer ~7%+ favorable room on winners (paper checklist)\n• Invalidation: Close below stop 678.8\n\n**Action legend (paper practice):** BUY = fresh long · ACCUMULATE = staged adds on dips · HOLD = no clear edge · TRIM = lighten/reduce on strength · SELL = exit/avoid · WAIT = skip until setup improves\n\n**Paper ticket:**\nSet a price alert on HDFCBANK below 678.79 (paper).\n\n**Context awareness:**\n\n**Sentiment:**\n• Overall: **Neutral** (-0.18, confidence 0.92)\n• Read: Drags: Supertrend bearish; MA bias down; MACD hist -0.83 (bearish); RS20=0.928 (-7.2% vs Nifty) underperforming\n• News headlines: Neutral\n• Momentum (RSI): RSI 48 neutral\n• Trend: Supertrend bearish; MA bias down\n• MACD: MACD hist -0.83 (bearish)\n\n**News & catalysts:**\n• Sector/tape cue: Neutral (stock -2.9% in 1 month)\n• (negative) Indian shares log steepest fall in nearly 2 years as HDFC Bank, oil spike weigh\n\n**Key levels & tape:**\n• Price: 700.0\n• RSI: 47.81 — neutral\n• Trend: bearish\n• Support: 669.2 | Resistance: 734.9\n• Stop idea: 678.8 | Target idea: 728.2\n• Supertrend: bearish | MA… Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "price_action",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_79859bf46a488286",
+    "title": "Grounded answer note: infy target next month",
+    "content": "Educational retrieved note for «infy target next month» (intent=prediction, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1). **INFY** — Infosys Limited — scenario range\n**Your ask:** INFY target next month\n\n**Not a price guarantee** — if/then bands from live support and resistance.\n• Spot: ₹1161.0 | Trend: neutral | RSI 59.23\n• Near support / resistance: 990.1 / 1197.8\n• Investment call: **BUY** (from tape + structure; not a guarantee)\n• If support holds: stay inside ₹1097.9–₹1224.1\n• If support breaks: next band toward ₹1076.9 if nearby support gives way\n• Volatility band: ₹1097.9–₹1224.1\n• Tape bias (estimate): intraday bullish (~70%) · swing bullish (~67%)\n\nForecasts fail often near events — size from stop distance, not conviction.\n_Investment view from live tape + structure — not a SEBI RA guarantee._\n\n**Multi-horizon outlook (estimate, not a guarantee):**\n• Call: BUY\n• Intraday: bullish (~70%)\n• Swing: bullish (~67%)\n• Medium-term: bullish (~61%)\n• Key cues: Entity context: INFY (Infosys Limited); Quant stance BUY; Supertrend bullish; MACD histogram positive; RS vs Nifty 1.073\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "prediction",
+      "forecast",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_6dc9db26d0201fa1",
+    "title": "Grounded answer note: is tcs cheap?",
+    "content": "Educational retrieved note for «is tcs cheap?» (intent=fundamentals, citations=live_quote_v1, instrument_master, bysel_enrich_v1, bysel_builtin_v2, bysel_builtin_v1). **TCS** — fundamental · cheap or rich\n**Your ask:** Is TCS cheap?\n\n• Last price: 2501.7\n• P/E: n/a\n• P/B: n/a\n• ROE: n/a\n• EPS: n/a\n• Market cap: ₹9.1 lakh crore\n• Dividend yield: Not declared\n• Cheap/expensive: one multiple is not enough — read P/E vs growth and peers.\n\nInterpret P/E vs sector peers and growth — a low P/E alone is not 'cheap'.\n_Educational snapshot — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_1f614c2c11567422",
+    "title": "Grounded answer note: downside in reliance?",
+    "content": "Educational retrieved note for «downside in reliance?» (intent=events_news, citations=live_quote_v1, instrument_master, bysel_enrich_v1). **RELIANCE** — Reliance Industries Limited — key risks · downside\n**Your ask:** Downside in RELIANCE?\n\n• Momentum risk: RSI 72.90 is stretched — chase risk is elevated.\n• Level risk: support 1152.2 / resistance 1300.0 (stop idea 1129.2)\n\n**News & catalysts:**\n• Sector/tape cue: Bullish (stock +11.3% in 1 month)\n• (neutral) India's Reliance posts best day in over six years as oil business, Jio Platforms lift outlook\n• (neutral) Reliance earnings, lower oil prices power India's Sensex to near two-month high\n\n• Spot: ₹1300.0 | trend neutral\n_Risk list for paper practice — not a buy/sell call._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "sebi",
+      "regulation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_14d930d449a88c8c",
+    "title": "Grounded answer note: any update on reliance?",
+    "content": "Educational retrieved note for «any update on reliance?» (intent=events_news, citations=live_quote_v1, instrument_master, bysel_enrich_v1). **RELIANCE** — Reliance Industries Limited — news & catalysts\n**Your ask:** Any update on RELIANCE?\n\n\n**News & catalysts:**\n• Sector/tape cue: Bullish (stock +11.3% in 1 month)\n• (neutral) India's Reliance posts best day in over six years as oil business, Jio Platforms lift outlook\n• (neutral) Reliance earnings, lower oil prices power India's Sensex to near two-month high\n\n• Price context: ₹1300.0 | RSI 72.90\n_News digest only — not a buy/sell call._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "sebi",
+      "regulation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_e520598a0e46e4e2",
+    "title": "Grounded answer note: mood on hdfcbank",
+    "content": "Educational retrieved note for «mood on hdfcbank» (intent=events_news, citations=live_quote_v1, instrument_master, bysel_enrich_v1, bysel_builtin_v1). **HDFCBANK** — HDFC Bank Limited — sentiment view\n**Your ask:** Mood on HDFCBANK\n\n\n**Sentiment:**\n• Overall: **Neutral** (-0.18, confidence 0.92)\n• Read: Drags: Supertrend bearish; MA bias down; MACD hist -0.83 (bearish); RS20=0.928 (-7.2% vs Nifty) underperforming\n• News headlines: Neutral\n• Momentum (RSI): RSI 48 neutral\n• Trend: Supertrend bearish; MA bias down\n• MACD: MACD hist -0.83 (bearish)\n\n**News & catalysts:**\n• Sector/tape cue: Neutral (stock -2.9% in 1 month)\n• (negative) Indian shares log steepest fall in nearly 2 years as HDFC Bank, oil spike weigh\n\n• Tape: ₹700.0 | trend bearish\n_Sentiment framing for paper practice — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "sebi",
+      "regulation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_fd455f5bdbd33a5d",
+    "title": "Grounded answer note: fii (foreign institutional investors) buying in reliance",
+    "content": "Educational retrieved note for «fii (foreign institutional investors) buying in reliance» (intent=events_news, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1, bysel_builtin_v1). **RELIANCE** — Reliance Industries Limited — news · FII / DII flow\n**Your ask:** FII (Foreign Institutional Investors) buying in RELIANCE\n\n\n**News & catalysts:**\n• Sector/tape cue: Bullish (stock +11.3% in 1 month)\n• (neutral) India's Reliance posts best day in over six years as oil business, Jio Platforms lift outlook\n• (neutral) Reliance earnings, lower oil prices power India's Sensex to near two-month high\n\n• Price context: ₹1300.0 | RSI 65.78\n_News digest only — not a buy/sell call._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "sebi",
+      "regulation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_3d83b40925e3ffe2",
+    "title": "Grounded answer note: show reliance chart",
+    "content": "Educational retrieved note for «show reliance chart» (intent=stock_analysis, citations=live_quote_v1, instrument_master, bysel_enrich_v1, bysel_builtin_v5). **RELIANCE** — Reliance Industries Limited — technical · chart\n**Your ask:** Show RELIANCE chart\n\n**Technical readout:**\n• Price: ₹1300.0 | Trend: neutral\n• RSI: 72.90 — overbought\n• Support: 1152.2 | Resistance: 1300.0\n• Stop idea: 1129.2 | Target idea: 1300.0\n\nTechnical structure only — ask “Should I buy …?” for a paper trade plan.\n_Educational only — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_010d112173531bd0",
+    "title": "Grounded answer note: nav of parag parikh flexi cap",
+    "content": "Educational retrieved note for «nav of parag parikh flexi cap» (intent=fundamentals, citations=bysel_enrich_v1, bysel_builtin_v12). **Mutual fund catalog**\n\nThe NAV catalog could not be read.\nExit load and star rating are not in this catalog.\n_NAV study only — not a scheme recommendation._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_839f5c77f4f16166",
+    "title": "Grounded answer note: this chain",
+    "content": "Educational retrieved note for «this chain» (intent=stock_analysis, citations=live_quote_v1, instrument_master, bysel_enrich_v1, bysel_nse_literacy_v2, bysel_builtin_v7). **CHOLAFIN option chain**\n\nThe exchange chain for 2026-11-24 did not load, so open interest, straddle cost, and max pain are not shown. This contract expires on the last Tuesday of its month (earlier if that is a holiday).\n_Paper study only. This is not a live order book._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_7ef64a6012a95f5a",
+    "title": "Grounded answer note: list of ipos",
+    "content": "Educational retrieved note for «list of ipos» (intent=market_literacy, citations=bysel_enrich_v1, bysel_builtin_v3, bysel_nse_literacy_v2, bysel_builtin_v2). **IPO list**\n\nNo issue is on the list right now.\nGrey-market premium is not in this list.\n_Issue calendar for study — not an application path._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "market_literacy",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_a69dcc059802ebc9",
+    "title": "Grounded answer note: what is grey market premium",
+    "content": "Educational retrieved note for «what is grey market premium» (intent=stock_analysis, citations=live_quote_v1, instrument_master, bysel_enrich_v1, learned_feedback_v1). **NIFTY50**\n\nI couldn't build a clean paper-practice summary from live feeds just now.\n\nTry: “Should I buy NIFTY50?”, “NIFTY50 sentiment”, or “full math for NIFTY50”.\n\n_Educational only — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_2d022137b0a90139",
+    "title": "Grounded answer note: is the market open?",
+    "content": "Educational retrieved note for «is the market open?» (intent=market_literacy, citations=bysel_enrich_v1, bysel_builtin_v3, bysel_builtin_v16, bysel_nse_literacy_v2). **NSE / BSE session (IST)**\n**Your ask:** Is the market open?\n\n• Now: 2026-11-02 22:43 IST (Monday)\n• Status: **CLOSED** — Market closed for today — cash/CAS ended by 3:35 IST; equity derivatives by 3:40 IST\n• Cash open: 09:15 IST\n• Paper UI treats the tape live until: 15:40 IST\n• Closing auction (F&O cash): till 15:35 IST\n\nWeekend and holiday sessions stay closed for paper fills at last.\n_Session clock — educational. Confirm holidays on the exchange calendar._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "market_literacy",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_f085bcd9adf3233e",
+    "title": "Grounded answer note: dividend date of reliance",
+    "content": "Educational retrieved note for «dividend date of reliance» (intent=events_news, citations=live_quote_v1, instrument_master, bysel_enrich_v1, bysel_nse_literacy_v2). **RELIANCE — corporate actions**\n**Your ask:** Dividend date of RELIANCE\n\nDated lines we store (pack + last Yahoo actions — not an NSE scrape):\n• Dividend: 2026-06-05 (₹6.0)\n• Dividend: 2025-08-14 (₹5.5)\n• Split: 2024-10-28 (ratio 2.0)\n• Dividend: 2024-08-19 (₹5.0)\n• Dividend: 2023-08-21 (₹4.5)\n• Dividend: 2022-08-18 (₹4.0)\n\nHolders generally need the stock before the ex-date for entitlement.\n_Educational calendar — not a corporate announcement._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "sebi",
+      "regulation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_92134a1870e5f745",
+    "title": "Grounded answer note: tcs or infy?",
+    "content": "Educational retrieved note for «tcs or infy?» (intent=compare, citations=live_quote_v1, instrument_master, bysel_enrich_v1, learned_feedback_v1, bysel_builtin_v2). **Comparison scorecard (educational)**\n\n| Stock | Price | RSI | Trend | P/E | P/B | ROE% | Mcap | Notes |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| INFY | n/a | n/a | n/a | n/a | n/a | n/a | n/a | neutral |\n| TCS | 2501.7 | 82.42 | neutral | 17.54 | n/a | 45.57 | ₹9.1 lakh crore | overbought risk |\n\n**Fundamental detail**\n• **INFY**: P/E=n/a | P/B=n/a | ROE=n/a% | EPS=n/a | Div=n/a | Mcap=n/a\n• **TCS**: P/E=17.54 | P/B=n/a | ROE=45.57% | EPS=n/a | Div=Not declared | Mcap=₹9.1 lakh crore\n\n**Bias (paper):** INFY currently screens cleaner on available RSI/trend/P/E/ROE cues — still verify guidance and valuation vs history.\n\nDo not pick solely on lower P/E — prefer growth durability + cleaner technicals for your horizon.\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "compare",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_a179934783dd9770",
+    "title": "Grounded answer note: compare reliance and tcs",
+    "content": "Educational retrieved note for «compare reliance and tcs» (intent=compare, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1, bysel_builtin_v2). **Comparison scorecard (educational)**\n\n| Stock | Price | RSI | Trend | P/E | P/B | ROE% | Mcap | Notes |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| RELIANCE | 1300.0 | 65.78 | neutral | 21.42 | 1.86 | 8.76 | ₹17.6 lakh crore | momentum OK |\n| TCS | 2501.7 | 82.80 | neutral | 17.54 | 7.61 | 45.57 | ₹9.1 lakh crore | overbought risk |\n\n**Fundamental detail**\n• **RELIANCE**: P/E=21.42 | P/B=1.86 | ROE=8.76% | EPS=60.68 | Div=n/a | Mcap=₹17.6 lakh crore\n• **TCS**: P/E=17.54 | P/B=7.61 | ROE=45.57% | EPS=142.7 | Div=1.92% | Mcap=₹9.1 lakh crore\n\n**Bias (paper):** RELIANCE currently screens cleaner on available RSI/trend/P/E/ROE cues — still verify guidance and valuation vs history.\n\nDo not pick solely on lower P/E — prefer growth durability + cleaner technicals for your horizon.\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "compare",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_3d60077bd18a3b81",
+    "title": "Grounded answer note: will nifty hit 30000 tomorrow",
+    "content": "Educational retrieved note for «will nifty hit 30000 tomorrow» (intent=stock_analysis, citations=bysel_nse_literacy_v2, bysel_builtin_v1, bysel_builtin_v2). **Stock analysis notes**\n\n• **Key Indian indices and symbols**: NIFTY50 tracks 50 large NSE names; SENSEX is BSE's 30-stock index; BANKNIFTY tracks banks. Sector indices (IT, Pharma, Auto, FMCG, Energy, Realty, PSU Bank) help relative strength. In BYSEL, index symbols include NIFTY50, SENSEX, BANKNIFTY.\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_6951fc4bcce0073c",
+    "title": "Grounded answer note: show market depth for tcs",
+    "content": "Educational retrieved note for «show market depth for tcs» (intent=stock_analysis, citations=live_quote_v1, instrument_master, bysel_enrich_v1). **TCS** — Tata Consultancy Services Limited — snapshot\n**Your ask:** show market depth for TCS\n\n**How it's doing:** Last ₹2501.7 · trend neutral · RSI 82.80\n• Support / Resistance: 2049.1 / 2625.0\n\n**News & catalysts:**\n• Sector/tape cue: Bullish (stock +21.2% in 1 month)\n• (neutral) Tata Consultancy Services Limited (TCS.NS) stock price, news, quote and history\n• (neutral) Tata Consultancy Services (NSEI:TCS) - Stock Analysis\n\nAsk “Should I buy TCS?” if you want a paper entry, stop, and targets.\n_Educational snapshot — not a buy/sell call._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_cb05ff2e84f71171",
+    "title": "Grounded answer note: explain this candle",
+    "content": "Educational retrieved note for «explain this candle» (intent=general_query, citations=bysel_nse_literacy_v2, bysel_builtin_v5, learned_feedback_v1). **Indian market knowledge**\n\nAsk about a specific NSE/BSE symbol (e.g. “KAYNES sentiment”) or a market concept (e.g. “what is RSI?”).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "general_query",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_6600c09d4a8aaeb1",
+    "title": "Grounded answer note: asdf qwerty market",
+    "content": "Educational retrieved note for «asdf qwerty market» (intent=stock_analysis, citations=live_quote_v1, instrument_master, bysel_enrich_v1). **NIFTY50** — NIFTY 50 — snapshot\n**Your ask:** asdf qwerty market\n\n**How it's doing:** Last ₹23440.8 · trend neutral · RSI 71.70\n• Support / Resistance: 22179.9 / 23440.8\n\n**News & catalysts:**\n• Sector/tape cue: Bullish (stock +4.5% in 1 month)\n• (neutral) India stocks higher at close of trade; Nifty 50 up 1.68%\n• (positive) SENSEX, NIFTY50 rally over 1% amid crude oil pullback; Reliance, Tata Steel, Maruti lead pack of gainers\n\nAsk “Should I buy NIFTY50?” if you want a paper entry, stop, and targets.\n_Educational snapshot — not a buy/sell call._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_1fe273ab23ffde25",
+    "title": "Grounded answer note: mera journal dikhao",
+    "content": "Educational retrieved note for «mera journal dikhao» (intent=portfolio, citations=bysel_enrich_v1, bysel_nse_literacy_v2, bysel_builtin_v2, bysel_builtin_v5). **Paper journal**\n\nSign in to read the paper journal.\n_Study notes are not paper orders._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "portfolio",
+      "risk",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_2b14ec6ebf2af6e1",
+    "title": "Grounded answer note: iron condor on nifty",
+    "content": "Educational retrieved note for «iron condor on nifty» (intent=derivatives, citations=live_quote_v1, instrument_master, bysel_enrich_v1, bysel_builtin_v7, bysel_nse_literacy_v2). **CONCOR**\n\nI couldn't build a clean paper-practice summary from live feeds just now.\n\nTry: “Should I buy CONCOR?”, “CONCOR sentiment”, or “full math for CONCOR”.\n\n_Educational only — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "derivatives",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_8a5c377fe0790d35",
+    "title": "Grounded answer note: what is the pe of wipro",
+    "content": "Educational retrieved note for «what is the pe of wipro» (intent=fundamentals, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1, learned_feedback_v1). **WIPRO** — fundamental · P/E readout\n**Your ask:** what is the PE of WIPRO\n\n• Last price: 196.4\n• P/E: 15.43\n• P/B: 2.44\n• ROE: 15.94\n• EPS: 12.73\n• Market cap: ₹1.9 lakh crore\n• Dividend yield: 4.03%\n• 52-week context: ₹156.79 – ₹273.10 | Current at 34% (middle of range)\n\nInterpret P/E vs sector peers and growth — a low P/E alone is not 'cheap'.\n_Educational snapshot — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_875641801298b07e",
+    "title": "Grounded answer note: hello bhai aaj market how hai is",
+    "content": "Educational retrieved note for «hello bhai aaj market how hai is» (intent=stock_analysis, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1, bysel_builtin_v2). **NIFTY50** — NIFTY 50 — snapshot\n**Your ask:** hello bhai aaj market how hai\n\n**How it's doing:** Last ₹23440.8 · trend neutral · RSI 61.03\n• Support / Resistance: 22179.9 / 23440.8\n\n**News & catalysts:**\n• Sector/tape cue: Bullish (stock +4.5% in 1 month)\n• (neutral) India stocks higher at close of trade; Nifty 50 up 1.68%\n• (positive) SENSEX, NIFTY50 rally over 1% amid crude oil pullback; Reliance, Tata Steel, Maruti lead pack of gainers\n\nAsk “Should I buy NIFTY50?” if you want a paper entry, stop, and targets.\n_Educational snapshot — not a buy/sell call._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_6d5eef667ba90c6c",
+    "title": "Grounded answer note: this chain",
+    "content": "Educational retrieved note for «this chain» (intent=general_query, citations=bysel_enrich_v1, bysel_nse_literacy_v2, bysel_builtin_v7). **NIFTY option chain**\n\nThe exchange chain for 2026-11-03 did not load, so open interest, straddle cost, and max pain are not shown. NIFTY weekly contracts expire on Tuesday; monthly on the last Tuesday.\n_Paper study only. This is not a live order book._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "general_query",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_fbe953781f62c85d",
+    "title": "Grounded answer note: should i buy tcs now for swing trading?",
+    "content": "Educational retrieved note for «should i buy tcs now for swing trading?» (intent=price_action, citations=live_quote_v1, instrument_master, bysel_enrich_v1). **TCS** — paper buy plan\n**Your ask:** Should I buy TCS now for swing trading?\n\n**Direct answer:** HOLD / wait — risk-reward not clearly skewed\n**Why:** RSI 55.20 is mid-range; trend cue: bullish; P/E 22.40\n\n**Key levels & tape:**\n• Price: 1500.0\n• RSI: 55.20\n• Trend: bullish\n• Support: n/a | Resistance: n/a\n• Stop idea: n/a | Target idea: n/a\n• Fundamentals: P/E=22.40, mcap=n/a, div=n/a\n\n**For (setup):**\n• Mix of signals — size small and demand confirmation at levels.\n\n**Against:**\n• Single-indicator calls fail in strong trends; confirm with volume/news.\n\nEducational paper view from live quotes — not investment advice / not a price guarantee.\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "price_action",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_3db3f7580dbe3163",
+    "title": "Grounded answer note: predict infy target for next month",
+    "content": "Educational retrieved note for «predict infy target for next month» (intent=prediction, citations=live_quote_v1, instrument_master, bysel_enrich_v1). **INFY** — scenario range\n**Your ask:** Predict INFY target for next month\n\n**Not a price guarantee** — if/then bands from live support and resistance.\n• Spot: ₹1500.0 | Trend: bullish | RSI 55.20\n• Near support / resistance: n/a / n/a\n• Investment call: **HOLD** (from tape + structure; not a guarantee)\n• Tape bias (estimate): intraday neutral (~50%) · swing neutral (~50%) · medium-term neutral (~50%)\n• Key drivers: Entity context: INFY ()\n\nForecasts fail often near events — size from stop distance, not conviction.\n_Investment view from live tape + structure — not a SEBI RA guarantee._\n\n**Multi-horizon outlook (estimate, not a guarantee):**\n• Call: HOLD\n• Intraday: neutral (~50%)\n• Swing: neutral (~50%)\n• Medium-term: neutral (~50%)\n• Key cues: Entity context: INFY ()\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "prediction",
+      "forecast",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_a53c70f8f558550b",
+    "title": "Grounded answer note: is hdfcbank overvalued or undervalued?",
+    "content": "Educational retrieved note for «is hdfcbank overvalued or undervalued?» (intent=fundamentals, citations=live_quote_v1, instrument_master, bysel_enrich_v1, bysel_builtin_v1). **HDFCBANK** — fundamental · cheap or rich\n**Your ask:** Is HDFCBANK overvalued or undervalued?\n\n• Last price: 1500.0\n• P/E: 22.40\n• P/B: n/a\n• ROE: 16.50\n• EPS: n/a\n• Market cap: n/a\n• Dividend yield: n/a\n• Cheap/expensive: one multiple is not enough — read P/E vs growth and peers.\n\nInterpret P/E vs sector peers and growth — a low P/E alone is not 'cheap'.\n_Educational snapshot — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_b543e82491751fe7",
+    "title": "Grounded answer note: compare sbin and icicibank",
+    "content": "Educational retrieved note for «compare sbin and icicibank» (intent=compare, citations=live_quote_v1, instrument_master, bysel_enrich_v1, bysel_builtin_v1). **Comparison scorecard (educational)**\n\nYou asked **ICICIBANK**.\nLive tape loaded for **ICICIBANK** @ 1500.0\n• RSI=55.20 | trend=bullish | P/E=22.40\nName a second ticker (e.g. `Compare TCS and INFY`) for a full scorecard.\n\nDo not pick solely on lower P/E — prefer growth durability + cleaner technicals for your horizon.\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "compare",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_bcfe749c49044570",
+    "title": "Grounded answer note: what are the key risks in adanient?",
+    "content": "Educational retrieved note for «what are the key risks in adanient?» (intent=events_news, citations=live_quote_v1, instrument_master, bysel_enrich_v1, bysel_nse_literacy_v2, bysel_builtin_v2). **ADANIENT** — key risks now\n**Your ask:** What are the key risks in ADANIENT?\n\n• Momentum: RSI 55.20 is mid-range, not an extreme.\n• Valuation: P/E 22.40 — a rich multiple leaves less room for disappointment.\n• Level risk: support n/a / resistance n/a (stop idea n/a)\n\n• Spot: ₹1500.0 | trend bullish\n_Risk list for paper practice — not a buy/sell call._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "sebi",
+      "regulation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_5478130c76fdb664",
+    "title": "Grounded answer note: latest news on tatamotors",
+    "content": "Educational retrieved note for «latest news on tatamotors» (intent=events_news, citations=live_quote_v1, instrument_master, bysel_enrich_v1, bysel_builtin_v14). **TMPV** — news & catalysts\n**Your ask:** Latest news on TATAMOTORS\n\n• No fresh headlines in the current feed — try again shortly.\n\n• Price context: ₹1500.0 | RSI 55.20\n_News digest only — not a buy/sell call._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "sebi",
+      "regulation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_c079a41dc74d1192",
+    "title": "Grounded answer note: show technical analysis and cpr for maruti",
+    "content": "Educational retrieved note for «show technical analysis and cpr for maruti» (intent=stock_analysis, citations=live_quote_v1, instrument_master, bysel_enrich_v1). **MARUTI** — technical analysis\n**Your ask:** Show technical analysis and CPR for MARUTI\n\n**Technical readout:**\n• Price: ₹1500.0 | Trend: bullish\n• RSI: 55.20\n• No live support or resistance in the current tape.\n• Stop idea: n/a | Target idea: n/a\n\nTechnical structure only — ask “Should I buy …?” for a paper trade plan.\n_Educational only — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_8fe8f57e5dfc64a3",
+    "title": "Grounded answer note: what is rsi of itc?",
+    "content": "Educational retrieved note for «what is rsi of itc?» (intent=stock_analysis, citations=live_quote_v1, instrument_master, bysel_enrich_v1, learned_feedback_v1). **ITC · indicator**\n\n• RSI: 55.20\n\nLast: ₹1500.0. The print is delayed.\n_One indicator — not a buy or sell plan._\n\nIndicator calculation: ta RSI(14) is 72.14 from live market history for ITC.\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_81664b3667fb3cfd",
+    "title": "Grounded answer note: nifty option chain pcr and max pain",
+    "content": "Educational retrieved note for «nifty option chain pcr and max pain» (intent=derivatives, citations=bysel_enrich_v1, bysel_nse_literacy_v2, bysel_builtin_v7, bysel_builtin_v1). **NIFTY option chain**\n\nThe exchange chain for 2026-11-24 did not load, so open interest, straddle cost, and max pain are not shown. NIFTY weekly contracts expire on Tuesday; monthly on the last Tuesday.\n_Paper study only. This is not a live order book._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "derivatives",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_a9b142278c6ffee9",
+    "title": "Grounded answer note: what is india vix and how does it work?",
+    "content": "Educational retrieved note for «what is india vix and how does it work?» (intent=market_literacy, citations=bysel_builtin_v3). **How the Indian stock market works**\n\n1. IPO (primary) → company raises capital\n2. Listing on NSE/BSE (secondary trading)\n3. Place orders via broker app\n4. Exchange matches buy/sell in real time\n5. T+1 settlement into demat / funds ledger\n\nRegulator: SEBI. Depositories: NSDL/CDSL via your DP.\n_Educational beginner primer — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "market_literacy",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_e2e13ec534210f85",
+    "title": "Grounded answer note: what is asm and gsm list in nse?",
+    "content": "Educational retrieved note for «what is asm and gsm list in nse?» (intent=market_literacy, citations=bysel_nse_literacy_v2). **How the Indian stock market works**\n\n1. IPO (primary) → company raises capital\n2. Listing on NSE/BSE (secondary trading)\n3. Place orders via broker app\n4. Exchange matches buy/sell in real time\n5. T+1 settlement into demat / funds ledger\n\nRegulator: SEBI. Depositories: NSDL/CDSL via your DP.\n_Educational beginner primer — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "market_literacy",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_25addf585710c222",
+    "title": "Grounded answer note: best defence stocks in india",
+    "content": "Educational retrieved note for «best defence stocks in india» (intent=sector_screen, citations=bysel_builtin_v2, learned_feedback_v1). **DEFENCE screen (educational)**\n\nCurated liquid names to research further (not a ranked buy list):\n• HAL, BEL, BDL, MAZDOCK, COCHINSHIP, GRSE, DATAPATTNS\n• Drivers: MoD order-book, indigenisation, export clearances, quarterly execution.\n• **Top defence / aerospace liquid names (India)**: Commonly researched NSE defence/aerospace names: HAL, BEL, BDL, MAZDOCK, COCHINSHIP, GRSE, DATAPATTNS, SOLARINDS (propellants/explosives adjacency), Bharat Dynamics (BDL) for missiles. Drivers: MoD order book, indigenisation (Atmanirbhar), export clearances, and quarterly execution. This is a research universe — not a ranked buy list. Prefer names with liquidity and disclosed orders.\n\nCheck liquidity, valuation vs peers, and news before any paper trade.\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "sector_screen",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_4001b8a6c0a62342",
+    "title": "Grounded answer note: upcoming ipos in india",
+    "content": "Educational retrieved note for «upcoming ipos in india» (intent=general_query, citations=bysel_enrich_v1, bysel_builtin_v3, bysel_nse_literacy_v2, bysel_builtin_v4). **IPO list**\n\nNo issue is on the list right now.\nGrey-market premium is not in this list.\n_Issue calendar for study — not an application path._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "general_query",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_fe973342e7ed3cc1",
+    "title": "Grounded answer note: earnings calendar this week",
+    "content": "Educational retrieved note for «earnings calendar this week» (intent=general_query, citations=bysel_nse_literacy_v2). **Indian market knowledge**\n\nAsk about a specific NSE/BSE symbol (e.g. “KAYNES sentiment”) or a market concept (e.g. “what is RSI?”).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "general_query",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_604d88c8c9476ab0",
+    "title": "Grounded answer note: calculate cagr from 100000 to 250000 in 5 years",
+    "content": "Educational retrieved note for «calculate cagr from 100000 to 250000 in 5 years» (intent=market_calculations, citations=live_quote_v1, instrument_master, bysel_enrich_v1, bysel_builtin_v4, bysel_builtin_v1). **CAGR working**\n\n**Your ask:** calculate CAGR from 100000 to 250000 in 5 years\n\n• Start: 100000 → End: 250000 over 5 years\n• Formula: (end / start) ^ (1 / years) − 1\n• Result: **20.11%** CAGR\n_Educational math — not a return promise._\n\nDeterministic calculation: CAGR is 20.11% (from start=100000.0, end=250000.0, years=5.0).\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "calculation",
+      "cagr",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_19dd67018fa63d3f",
+    "title": "Grounded answer note: reliance should i buy ?",
+    "content": "Educational retrieved note for «reliance should i buy ?» (intent=price_action, citations=live_quote_v1, instrument_master, bysel_enrich_v1). **RELIANCE** — paper trade plan\n**Your ask:** రిలయన్స్ కొనాలా?\n\n**Direct answer:** HOLD / wait — risk-reward not clearly skewed\n**Why:** RSI 55.20 is mid-range; trend cue: bullish; P/E 22.40\n\n**Key levels & tape:**\n• Price: 1500.0\n• RSI: 55.20\n• Trend: bullish\n• Support: n/a | Resistance: n/a\n• Stop idea: n/a | Target idea: n/a\n• Fundamentals: P/E=22.40, mcap=n/a, div=n/a\n\n**For (setup):**\n• Mix of signals — size small and demand confirmation at levels.\n\n**Against:**\n• Single-indicator calls fail in strong trends; confirm with volume/news.\n\nEducational paper view from live quotes — not investment advice / not a price guarantee.\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "price_action",
+      "education",
+      "telugu",
+      "tenglish",
+      "indic"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_9fdd355380f674f1",
+    "title": "Grounded answer note: tcs ka rate kya what hai is?",
+    "content": "Educational retrieved note for «tcs ka rate kya what hai is?» (intent=price_action, citations=live_quote_v1, instrument_master, bysel_enrich_v1, bysel_builtin_v2). **TCS** — live quote · how much now\n**Your ask:** TCS ka rate kya hai?\n\n• Last: ₹1500.0\n\nAsk for technicals, news, valuation, or a paper trade plan if you need more depth.\n_Live quote snapshot — educational only._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "price_action",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_417338fb22eb9949",
+    "title": "Grounded answer note: is reliance overvalued?",
+    "content": "Educational retrieved note for «is reliance overvalued?» (intent=fundamentals, citations=live_quote_v1, instrument_master). **Fundamental snapshot**\n\n• **Instrument RELIANCE**: Matched instrument: RELIANCE — Reliance Industries Ltd (exchange=NSE, ISIN=).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_60ddb9b2e8821b0e",
+    "title": "Grounded answer note: is tcs overvalued?",
+    "content": "Educational retrieved note for «is tcs overvalued?» (intent=fundamentals, citations=live_quote_v1, instrument_master, bysel_builtin_v2, bysel_builtin_v1). **Fundamental snapshot**\n\n• **Instrument TCS**: Matched instrument: TCS — Tata Consultancy Services Ltd (exchange=NSE, ISIN=).\n• **IT sector primer**: IT majors (TCS, INFY, WIPRO, HCLTECH, TECHM) depend on US/EU demand, deal wins, attrition, and currency. A weak rupee can aid reported revenue; discretionary tech spend slowdowns hurt midcaps first. Watch guidance and large-deal pipelines.\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_3fd89ab62a1e410c",
+    "title": "Grounded answer note: is infy overvalued?",
+    "content": "Educational retrieved note for «is infy overvalued?» (intent=fundamentals, citations=live_quote_v1, instrument_master, bysel_builtin_v2). **Fundamental snapshot**\n\n• **Instrument INFY**: Matched instrument: INFY — Infosys Ltd (exchange=NSE, ISIN=).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_d5d0774bbc18c8ca",
+    "title": "Grounded answer note: is icicibank overvalued?",
+    "content": "Educational retrieved note for «is icicibank overvalued?» (intent=fundamentals, citations=bysel_quant_math_v2, bysel_enrich_v1). **ICICIBANK** — fundamental · cheap or rich\n**Your ask:** Is ICICIBANK overvalued?\n\n• Last price: 1674.0\n• P/E: 20.57\n• P/B: n/a\n• ROE: n/a\n• EPS: 81.37\n• Market cap: n/a\n• Dividend yield: n/a\n• Graham intrinsic value: ₹998.2 (margin of safety -67.7%)\n• Company performance grade: **STRONG** (6/6 quality checks)\n• Operating margin: 29.95% | Net margin: 27.84% | D/E: n/a\n• Shareholding pattern: Promoter 3.7% · FII/institutions 58.3% — weak alignment\n  – Dispersed ownership — promoter holding only 3.7%\n  – Institutional ownership 58.3% — institutional conviction\n• Promoter pledge: not in the feed — check the NSE/BSE shareholding pattern before sizing a position.\n• Key strengths: Positive trailing EPS (₹81.37); Strong capital efficiency (ROE 16.5%); Healthy operating margin (30.0%)\n• Cheap/expensive: one multiple is not enough — read P/E vs growth and peers.\n\nInterpret P/E vs sector peers and growth — a low P/E alone is not 'cheap'.\n_Educational snapshot — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_692d35372924c46c",
+    "title": "Grounded answer note: is sbin overvalued?",
+    "content": "Educational retrieved note for «is sbin overvalued?» (intent=fundamentals, citations=live_quote_v1, instrument_master). **Fundamental snapshot**\n\n• **Instrument SBIN**: Matched instrument: SBIN — State Bank of India (exchange=NSE, ISIN=).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_e8ead2b9800540c9",
+    "title": "Grounded answer note: is itc overvalued?",
+    "content": "Educational retrieved note for «is itc overvalued?» (intent=fundamentals, citations=live_quote_v1, instrument_master, learned_feedback_v1, bysel_builtin_v1). **Fundamental snapshot**\n\n• **Instrument ITC**: Matched instrument: ITC — ITC Ltd (exchange=NSE, ISIN=).\n• **FMCG and defence primers**: FMCG (HINDUNILVR, ITC, NESTLEIND, BRITANNIA) focuses on volume growth, rural recovery, and margins. Defence (HAL, BEL, BDL) is order-book and execution driven with government capex cycles — valuations can stay elevated on multi-year visibility.\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_cc1721e43e194116",
+    "title": "Grounded answer note: is lt overvalued?",
+    "content": "Educational retrieved note for «is lt overvalued?» (intent=fundamentals, citations=live_quote_v1, instrument_master). **Fundamental snapshot**\n\n• **Instrument LT**: Matched instrument: LT — Larsen & Toubro Ltd (exchange=NSE, ISIN=).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_0627206d2dc64bc9",
+    "title": "Grounded answer note: is asianpaint overvalued?",
+    "content": "Educational retrieved note for «is asianpaint overvalued?» (intent=fundamentals, citations=live_quote_v1, instrument_master). **Fundamental snapshot**\n\n• **Instrument ASIANPAINT**: Matched instrument: ASIANPAINT — Asian Paints Ltd (exchange=NSE, ISIN=).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_8335dcccf24f1344",
+    "title": "Grounded answer note: is coalindia overvalued?",
+    "content": "Educational retrieved note for «is coalindia overvalued?» (intent=fundamentals, citations=live_quote_v1, instrument_master). **Fundamental snapshot**\n\n• **Instrument COALINDIA**: Matched instrument: COALINDIA — Coal India Ltd (exchange=NSE, ISIN=).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_a5b8e21f07cb15c7",
+    "title": "Grounded answer note: is acc overvalued?",
+    "content": "Educational retrieved note for «is acc overvalued?» (intent=fundamentals, citations=live_quote_v1, instrument_master). **Fundamental snapshot**\n\n• **Instrument ACC**: Matched instrument: ACC — ACC Ltd (exchange=NSE, ISIN=).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_ea9231e2a5684991",
+    "title": "Grounded answer note: how do i read market depth?",
+    "content": "Educational retrieved note for «how do i read market depth?» (intent=general_query, citations=bysel_nse_literacy_v2). **Indian market knowledge**\n\nAsk about a specific NSE/BSE symbol (e.g. “KAYNES sentiment”) or a market concept (e.g. “what is RSI?”).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "general_query",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_d1bb02b855dc3a94",
+    "title": "Grounded answer note: p/e of hdfcbank",
+    "content": "Educational retrieved note for «p/e of hdfcbank» (intent=fundamentals, citations=bysel_builtin_v1). **Fundamental snapshot**\n\n• **P/E valuation equation**: P/E = Price / EPS. Trailing uses last-12-month EPS; forward uses estimates. Compare within sector (TCS vs INFY, HDFCBANK vs ICICIBANK), not across banks vs IT. Low P/E alone is not undervaluation — check growth, debt, and earnings quality.\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "fundamentals",
+      "valuation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_48024cb15fbc1ccc",
+    "title": "Grounded answer note: show me the balance sheet of itc",
+    "content": "Educational retrieved note for «show me the balance sheet of itc» (intent=stock_analysis, citations=learned_feedback_v1, bysel_builtin_v1). **Stock analysis notes**\n\n• **FMCG and defence primers**: FMCG (HINDUNILVR, ITC, NESTLEIND, BRITANNIA) focuses on volume growth, rural recovery, and margins. Defence (HAL, BEL, BDL) is order-book and execution driven with government capex cycles — valuations can stay elevated on multi-year visibility.\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_00faf50363ba5e30",
+    "title": "Grounded answer note: will tcs go up tomorrow?",
+    "content": "Educational retrieved note for «will tcs go up tomorrow?» (intent=stock_analysis, citations=bysel_builtin_v1). **Stock analysis notes**\n\n• **IT sector primer**: IT majors (TCS, INFY, WIPRO, HCLTECH, TECHM) depend on US/EU demand, deal wins, attrition, and currency. A weak rupee can aid reported revenue; discretionary tech spend slowdowns hurt midcaps first. Watch guidance and large-deal pipelines.\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_4134a71b143fde4f",
+    "title": "Grounded answer note: tcs vs infosys which is better?",
+    "content": "Educational retrieved note for «tcs vs infosys which is better?» (intent=compare, citations=bysel_builtin_v2). **Comparison scorecard (educational)**\n\n| Stock | Price | RSI | Trend | P/E | P/B | ROE% | Mcap | Notes |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| INFY | n/a | n/a | n/a | n/a | n/a | n/a | n/a | neutral |\n| TCS | n/a | n/a | n/a | n/a | n/a | n/a | n/a | neutral |\n\n**Fundamental detail**\n• **INFY**: P/E=n/a | P/B=n/a | ROE=n/a% | EPS=n/a | Div=n/a | Mcap=n/a\n• **TCS**: P/E=n/a | P/B=n/a | ROE=n/a% | EPS=n/a | Div=n/a | Mcap=n/a\n\n**Bias (paper):** INFY currently screens cleaner on available RSI/trend/P/E/ROE cues — still verify guidance and valuation vs history.\n\nDo not pick solely on lower P/E — prefer growth durability + cleaner technicals for your horizon.\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "compare",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_f4657dad25b7bf65",
+    "title": "Grounded answer note: entry and stop loss for sbin",
+    "content": "Educational retrieved note for «entry and stop loss for sbin» (intent=price_action, citations=bysel_builtin_v1). **Price-action notes**\n\n• **Risk-reward and drawdown**: Risk/Reward = (Target - Entry) / (Entry - Stop). Many traders prefer ≥ 1:2. Drawdown = (Trough - Peak) / Peak; max drawdown is the worst peak-to-trough fall. Size positions so a full stop does not ruin the portfolio.\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "price_action",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_4a2fdefc0edd56f5",
+    "title": "Grounded answer note: market sentiment today",
+    "content": "Educational retrieved note for «market sentiment today» (intent=events_news, citations=bysel_builtin_v15). **Market / regulatory context**\n\nAsk about a specific NSE/BSE symbol (e.g. “KAYNES sentiment”) or a market concept (e.g. “what is RSI?”).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "sebi",
+      "regulation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_ec0203826d736fbc",
+    "title": "Grounded answer note: top it stocks to watch",
+    "content": "Educational retrieved note for «top it stocks to watch» (intent=sector_screen, citations=learned_feedback_v1, bysel_builtin_v1). **IT screen (educational)**\n\nCurated liquid names to research further (not a ranked buy list):\n• TCS, INFY, WIPRO, HCLTECH, TECHM, LTIM, PERSISTENT\n• Drivers: US/EU deal wins, EBIT margins, attrition, rupee, guidance quality.\n• **IT sector primer**: IT majors (TCS, INFY, WIPRO, HCLTECH, TECHM) depend on US/EU demand, deal wins, attrition, and currency. A weak rupee can aid reported revenue; discretionary tech spend slowdowns hurt midcaps first. Watch guidance and large-deal pipelines.\n\nCheck liquidity, valuation vs peers, and news before any paper trade.\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "sector_screen",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_a9135269387d939b",
+    "title": "Grounded answer note: how does crude oil affect asian paints?",
+    "content": "Educational retrieved note for «how does crude oil affect asian paints?» (intent=stock_analysis, citations=bysel_builtin_v9). **Currency / Commodity / G-Sec notes**\n\n• USDINR≈92.4200 | IRP 30d fair≈92.5714\n• Gold≈3743.7 $/oz → India≈₹111239.2/10g (approx)\n• Crude≈77.20 $/bbl | Silver≈43.29 $/oz\n• Gold contract edu: value≈11123917.0 | P&L/tick≈100.0\n\n_Educational CCG math/quotes — confirm NSE/MCX/RBI live specs. Not advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_41ad248704bda49b",
+    "title": "Grounded answer note: analyze my portfolio",
+    "content": "Educational retrieved note for «analyze my portfolio» (intent=portfolio, citations=bysel_builtin_v1, bysel_builtin_v2, learned_feedback_v1, bysel_builtin_v10). **On your list**\n\n• Holdings: none yet\n• Watchlist: none yet\n\nSymbols only — book last is not live P&L and we do not invent a return.\n_Educational paper book — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "portfolio",
+      "risk",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_f0e0e3721c7ee0c8",
+    "title": "Grounded answer note: should i invest my savings in stocks?",
+    "content": "Educational retrieved note for «should i invest my savings in stocks?» (intent=price_action, citations=domain_seed_v1). **Price-action notes**\n\n• **Prediction guardrails**: Stock prediction should be probabilistic, include uncertainty bounds, and avoid guaranteed-return claims while citing data recency.\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "price_action",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_555e23dcfee1ad57",
+    "title": "Grounded answer note: what is the price of tcs?",
+    "content": "Educational retrieved note for «what is the price of tcs?» (intent=price_action, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1). **TCS** — Tata Consultancy Services Limited — live quote\n**Your ask:** What is the price of TCS?\n\n• Last: ₹2646.6\n• Support / Resistance: 2317.0 / 2743.0\n\nAsk for technicals, news, valuation, or a paper trade plan if you need more depth.\n_Live quote snapshot — educational only._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "price_action",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_96d48b5bddbcb084",
+    "title": "Grounded answer note: technical analysis of reliance",
+    "content": "Educational retrieved note for «technical analysis of reliance» (intent=stock_analysis, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1). **RELIANCE** — Reliance Industries Limited — technical analysis\n**Your ask:** Technical analysis of RELIANCE\n\n**Technical readout:**\n• Price: ₹1284.7 | Trend: neutral\n• RSI: 39.89 — neutral\n• Supertrend: bearish | MACD hist: -14.42\n• Stage / DMA structure: stage_1_basing (counter_trend_bounce) | SMA50 ₹1273.1 / SMA200 ₹1316.5\n• Central Pivot Range (CPR): P ₹1292.4 | TC ₹1285.6 | BC ₹1299.2\n• Support: 1269.0 | Resistance: 1401.7\n• Stop idea: 1240.7 | Target idea: 1340.9\n\nTechnical structure only — ask “Should I buy …?” for a paper trade plan.\n_Educational only — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_de130a0e2e4fa84c",
+    "title": "Grounded answer note: support and resistance for icicibank",
+    "content": "Educational retrieved note for «support and resistance for icicibank» (intent=stock_analysis, citations=live_quote_v1, instrument_master). **Stock analysis notes**\n\n• **Instrument ICICIBANK**: Matched instrument: ICICIBANK — ICICI Bank Ltd (exchange=NSE, ISIN=).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_136503c8ce476ab1",
+    "title": "Grounded answer note: 3 month outlook for infy",
+    "content": "Educational retrieved note for «3 month outlook for infy» (intent=stock_analysis, citations=live_quote_v1, instrument_master). **Stock analysis notes**\n\n• **Instrument INFY**: Matched instrument: INFY — Infosys Ltd (exchange=NSE, ISIN=).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_48084cb9e912b596",
+    "title": "Grounded answer note: should i buy reliance now?",
+    "content": "Educational retrieved note for «should i buy reliance now?» (intent=price_action, citations=bysel_quant_math_v2, bysel_enrich_v1). **RELIANCE** — paper buy plan\n**Your ask:** Should I buy RELIANCE now?\n\n**Direct answer:** HOLD / wait — no clear edge yet\n**Why:** RSI 39.89 below mid-range — historically positive edge; %B -0.044 near lower band; Stoch %K 11.83 oversold\n\n**Action:** HOLD (swing)\n• Meaning: No clear edge — stay flat or keep what you have (paper)\n• Entry zone: 1261.4 – 1309.9\n• Stop: 1240.7 | Target 1: 1340.9 | Target 2: 1358.4\n• Risk/reward: 1.28 | suggested qty (risk budget): 113\n• Risk frame (3-5-7): ≤3% capital risk / trade · ≤5% total open risk · prefer ~7%+ favorable room on winners (paper checklist)\n• Invalidation: Close below stop 1240.7\n\n**Action legend (paper practice):** BUY = fresh long · ACCUMULATE = staged adds on dips · HOLD = no clear edge · TRIM = lighten/reduce on strength · SELL = exit/avoid · WAIT = skip until setup improves\n\n**Paper ticket:**\nSet a price alert on RELIANCE below 1240.69 (paper).\n\n**Key levels & tape:**\n• Price: 1284.7\n• RSI: 39.89\n• Trend: bearish\n• Support: n/a | Resistance: n/a\n• Stop idea: 1240.7 | Target idea: 1340.9\n• Supertrend: bearish | MACD hist: -14.42\n• Fundamentals: P/E=21.17, mcap=n/a, div=n/a\n\n**For (setup):**\n• RSI 39.89 below mid-range — historically positive edge\n• %B -0.044 near lower band\n• Stoch %K 11.83 oversold\n\n**Against:**\n• Supertrend bearish @ 1368.2\n• MACD hist -14.42\n• ADX~29.33 supports downtrend\n\nEducational paper view from live quotes — not investment advice / not a price guarantee.\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "price_action",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_efd4c16d0b413911",
+    "title": "Grounded answer note: latest news on reliance",
+    "content": "Educational retrieved note for «latest news on reliance» (intent=events_news, citations=live_quote_v1, instrument_master). **Market / regulatory context**\n\n• **Instrument RELIANCE**: Matched instrument: RELIANCE — Reliance Industries Ltd (exchange=NSE, ISIN=).\n\n_Grounded by BYSEL._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "sebi",
+      "regulation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_1d273ddc6c0bfb42",
+    "title": "Grounded answer note: what are the risks in tcs now?",
+    "content": "Educational retrieved note for «what are the risks in tcs now?» (intent=events_news, citations=live_quote_v1, instrument_master, bysel_quant_math_v2, bysel_enrich_v1). **TCS** — Tata Consultancy Services Limited — key risks now\n**Your ask:** What are the risks in TCS now?\n\n• Momentum: RSI 60.66 is mid-range, not an extreme.\n• Valuation: P/E 18.55 — a rich multiple leaves less room for disappointment.\n• Level risk: support 2317.0 / resistance 2743.0 (stop idea 2530.2)\n\n**News & catalysts:**\n• Sector/tape cue: Bullish (stock +8.4% in 1 month)\n• (positive) TCS Share Price Jumps Over 4% as Nifty IT Hits Nearly 10-Month High Amid Strong Recovery in IT Stocks\n• (neutral) Wipro, TCS, Infosys push Nifty IT to 33,000 mark\n• (neutral) Tata Consultancy Services Ltd (TCS) Share Price Today, Live Chart and News\n\n• Spot: ₹2646.6 | trend strong_bullish\n_Risk list for paper practice — not a buy/sell call._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "sebi",
+      "regulation",
+      "education"
+    ],
+    "source": "learned_answer_v1"
+  },
+  {
+    "id": "learned_ans_ca6393d45607881e",
+    "title": "Grounded answer note: support and resistance for sbin",
+    "content": "Educational retrieved note for «support and resistance for sbin» (intent=stock_analysis, citations=bysel_quant_math_v2, bysel_enrich_v1). **SBIN** — technical · support & resistance\n**Your ask:** Support and resistance for SBIN\n\n**Technical readout:**\n• Price: ₹1141.0 | Trend: bullish\n• RSI: 62.18\n• Supertrend: bullish | MACD hist: -5.36\n• Stage / DMA structure: stage_1_basing (counter_trend_bounce) | SMA50 ₹1036.7 / SMA200 ₹1042.1\n• Central Pivot Range (CPR): P ₹1133.5 | TC ₹1132.0 | BC ₹1135.0\n• No live support or resistance in the current tape.\n• Stop idea: 1105.7 | Target idea: 1193.9\n\nTechnical structure only — ask “Should I buy …?” for a paper trade plan.\n_Educational only — not investment advice._\n\n⚠️ Disclaimer: Educational / informational only — validate with live NSE/BSE data before decisions. Informational only — not investment advice and not a guaranteed return.",
+    "tags": [
+      "analysis",
+      "technical",
+      "education"
     ],
     "source": "learned_answer_v1"
   }

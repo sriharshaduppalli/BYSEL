@@ -1,4 +1,5 @@
 package com.bysel.trader.data.fno
+import com.bysel.trader.portfolio.PaperFoMark
 import com.bysel.trader.ui.format.usFmt
 
 import com.bysel.trader.data.models.FuturesContract
@@ -20,9 +21,16 @@ import kotlin.math.round
  */
 object TeachingFutures {
 
-    fun build(symbol: String): FuturesContractsResponse {
+    /**
+     * Build a classroom futures board.
+     *
+     * [liveSpot] anchors the contract prices to a real delayed print when the
+     * exchange served the underlying but not the futures list.
+     */
+    fun build(symbol: String, liveSpot: Double? = null): FuturesContractsResponse {
         val raw = symbol.trim().uppercase()
-        val spot = EDUCATIONAL_SPOT[raw] ?: 1_000.0
+        val hasLiveSpot = liveSpot != null && liveSpot > 0.0
+        val spot = if (hasLiveSpot) liveSpot!! else (EDUCATIONAL_SPOT[raw] ?: 1_000.0)
         val lotSize = FoContractFacts.lotSize(raw, spot)
         val seed = raw.sumOf { it.code }
         val contracts = FoContractFacts.monthlyCycle(3).mapIndexed { index, expiryDate ->
@@ -36,7 +44,8 @@ object TeachingFutures {
             val oiChange = ((seed * 31 + idx * 173) % 3200) - 1600
             val marginPct = min(0.22, 0.11 + (abs(oiChange) / 12_000.0) + (idx * 0.01))
             FuturesContract(
-                contractSymbol = "${raw}-${formatExpiryLabel(expiryCal)}-FUT",
+                contractSymbol = PaperFoMark.futureSymbol(raw, formatIso(expiryCal))
+                    ?: "${raw}FUT",
                 expiry = formatIso(expiryCal),
                 lotSize = lotSize,
                 last = last,
@@ -60,7 +69,11 @@ object TeachingFutures {
                 FoContractFacts.expiryNote(raw),
                 "Contract metrics are indicative — validate against broker RMS before execution.",
                 "Margin preview excludes span spikes and intraday leverage changes.",
-                "Spot is illustrative because a live print was unavailable.",
+                if (hasLiveSpot) {
+                    "Contract prices are modelled from the delayed $raw spot print."
+                } else {
+                    "Spot is illustrative because a live print was unavailable."
+                },
             ),
         )
     }
@@ -113,11 +126,6 @@ object TeachingFutures {
             cal.get(Calendar.MONTH) + 1,
             cal.get(Calendar.DAY_OF_MONTH),
         )
-    }
-
-    private fun formatExpiryLabel(cal: Calendar): String {
-        val format = SimpleDateFormat("ddMMMyy", Locale.US)
-        return format.format(cal.time).uppercase(Locale.US)
     }
 
     private fun utcNow(): String {

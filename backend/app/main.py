@@ -204,6 +204,42 @@ async def _lifespan(_app: FastAPI):
         logger.info("LLM pkg: %s (exists=%s)", _LLM_PKG, _LLM_PKG.exists())
         logger.info("LLM data: %s (exists=%s)", _LLM_DATA, _LLM_DATA.exists())
         threading.Thread(target=_load_assistant, name="ism-warmup", daemon=True).start()
+
+        def _score_ledger_daily() -> None:
+            """Score matured predictions once at startup, then every 6 hours.
+
+            Recording was wired but nothing ever evaluated the calls, so the
+            ledger could grow without producing a hit rate. This closes the loop.
+            Runs off the request path and never raises into startup.
+            """
+            import time as _time
+
+            from indian_stock_llm.prediction_ledger import (
+                ledger_stats, score_matured,
+            )
+
+            # Give the assistant time to load price caches before touching them.
+            _time.sleep(90)
+            while True:
+                try:
+                    result = score_matured()
+                    if result.get("scored"):
+                        stats = ledger_stats()
+                        logger.info(
+                            "prediction ledger scored=%s pending=%s hit_rates=%s",
+                            result.get("scored"),
+                            result.get("pending"),
+                            {
+                                h: v.get("hit_rate")
+                                for h, v in (stats.get("by_horizon") or {}).items()
+                                if v.get("hit_rate") is not None
+                            },
+                        )
+                except Exception as exc:  # never kill the loop
+                    logger.warning("prediction ledger scoring failed: %s", exc)
+                _time.sleep(6 * 3600)
+
+        threading.Thread(target=_score_ledger_daily, name="ledger-scorer", daemon=True).start()
     except Exception as e:
         logger.error("LLM startup check failed: %s", e)
     try:

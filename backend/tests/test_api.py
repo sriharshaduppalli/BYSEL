@@ -681,14 +681,21 @@ def test_paper_credit_and_buy_debit_same_authenticated_user(monkeypatch):
     assert user_id != 1
     auth = {"Authorization": f"Bearer {payload['access_token']}"}
 
+    # New wallets now start funded so paper F&O is usable on day one. Assert the
+    # CREDIT is applied to this user's wallet (relative delta), not an absolute
+    # number, so the starting balance can change without breaking the invariant.
+    opening = client.get("/wallet", headers=auth)
+    assert opening.status_code == 200
+    opening_balance = opening.json()["balance"]
+
     credit = client.post("/wallet/add", json={"amount": 50_000.0}, headers=auth)
     assert credit.status_code == 200
     assert credit.json()["status"] == "ok"
-    assert credit.json()["balance"] == 50_000.0
+    assert credit.json()["balance"] == pytest.approx(opening_balance + 50_000.0)
 
     wallet_before = client.get("/wallet", headers=auth)
     assert wallet_before.status_code == 200
-    assert wallet_before.json()["balance"] == 50_000.0
+    assert wallet_before.json()["balance"] == pytest.approx(opening_balance + 50_000.0)
 
     _mock_live_market(monkeypatch, price=100.0)
     buy = client.post(
@@ -707,7 +714,10 @@ def test_paper_credit_and_buy_debit_same_authenticated_user(monkeypatch):
 
     wallet_after = client.get("/wallet", headers=auth)
     assert wallet_after.status_code == 200
-    assert wallet_after.json()["balance"] == round(50_000.0 - 1_000.0 - charges, 2)
+    # Relative to the funded opening balance, not a hardcoded 50k.
+    assert wallet_after.json()["balance"] == pytest.approx(
+        round(opening_balance + 50_000.0 - 1_000.0 - charges, 2)
+    )
 
     holdings = client.get("/holdings", headers=auth)
     assert holdings.status_code == 200
@@ -740,7 +750,15 @@ def test_ipo_my_applications_accessible_with_bearer_token():
     assert isinstance(response.json(), list)
 
 
-def test_newly_registered_user_wallet_starts_empty():
+def test_newly_registered_user_wallet_is_funded_for_practice():
+    """A new paper wallet must start funded so F&O practice is usable at once.
+
+    Measured one-lot requirements: NIFTY option ~Rs 29k, NIFTY futures margin
+    ~Rs 1.86L, BANKNIFTY futures ~Rs 2.9L. A Rs 0 start made every F&O screen a
+    dead end, so registration now seeds DEFAULT_TRADING_WALLET_BALANCE.
+    """
+    from app.routes.trading import DEFAULT_TRADING_WALLET_BALANCE
+
     username, email, password = _unique_user("wallet_default_zero")
     register_response = client.post(
         "/auth/register",
@@ -754,7 +772,10 @@ def test_newly_registered_user_wallet_starts_empty():
         headers={"Authorization": f"Bearer {access_token}"},
     )
     assert wallet_response.status_code == 200
-    assert wallet_response.json()["balance"] == 0.0
+    balance = wallet_response.json()["balance"]
+    assert balance == pytest.approx(DEFAULT_TRADING_WALLET_BALANCE)
+    # Must be enough for at least one index futures lot at ~11% margin.
+    assert balance >= 300_000.0
 
 
 def test_auth_me_returns_authenticated_profile_details():
@@ -2437,6 +2458,12 @@ def test_intraday_tips_personalizes_from_paper_trades():
 
 
 def test_futures_contracts_survives_quote_http_404(monkeypatch):
+    """A quote 404 must not dead-end futures practice.
+
+    Policy: when the exchange list is unavailable the endpoint returns a
+    clearly-labelled teaching board (source="synthetic" with explanatory notes)
+    instead of an empty list, so paper F&O remains usable.
+    """
     from fastapi import HTTPException
 
     def _boom(symbol):
@@ -2452,10 +2479,12 @@ def test_futures_contracts_survives_quote_http_404(monkeypatch):
     assert response.status_code == 200
     payload = response.json()
     assert payload["symbol"] == "NIFTY"
-    assert payload["source"] == "missing"
-    assert payload["spot"] == 0
-    assert payload["contracts"] == []
-    assert any("did not load" in note.lower() for note in payload.get("notes") or [])
+    assert payload["source"] == "synthetic"
+    assert len(payload["contracts"]) >= 1
+    assert payload["contracts"][0]["last"] > 0
+    # Must be labelled as a teaching board, never as an exchange feed.
+    notes = " ".join(payload.get("notes") or []).lower()
+    assert "teaching" in notes
 
 
 def test_futures_contracts_endpoint_returns_contract_set(monkeypatch):
@@ -2473,10 +2502,12 @@ def test_futures_contracts_endpoint_returns_contract_set(monkeypatch):
 
     payload = response.json()
     assert payload["symbol"] == "TCS"
-    assert payload["spot"] == 2450.0
-    assert payload["source"] == "missing"
-    assert payload["contracts"] == []
-    assert any("did not load" in note.lower() for note in payload.get("notes") or [])
+    assert payload["source"] == "synthetic"
+    assert len(payload["contracts"]) >= 1
+    contract = payload["contracts"][0]
+    assert contract["lotSize"] > 0
+    assert contract["last"] > 0
+    assert contract["marginPerLot"] > 0
 
 
 def test_option_chain_survives_quote_http_404(monkeypatch):
@@ -2495,10 +2526,10 @@ def test_option_chain_survives_quote_http_404(monkeypatch):
     assert response.status_code == 200
     payload = response.json()
     assert payload["symbol"] == "NIFTY"
-    assert payload["source"] == "missing"
-    assert payload["spot"] == 0
-    assert payload["contracts"] == []
-    assert any("did not load" in note.lower() for note in payload.get("notes") or [])
+    assert payload["source"] == "synthetic"
+    assert len(payload["contracts"]) >= 5
+    notes = " ".join(payload.get("notes") or []).lower()
+    assert "teaching" in notes
 
 
 def test_option_chain_returns_teaching_board_when_quote_missing(monkeypatch):
@@ -2515,10 +2546,16 @@ def test_option_chain_returns_teaching_board_when_quote_missing(monkeypatch):
     assert response.status_code == 200
     payload = response.json()
     assert payload["symbol"] == "NIFTY"
-    assert payload["source"] == "missing"
-    assert payload["spot"] == 0
-    assert payload["contracts"] == []
-    assert any("did not load" in note.lower() for note in payload.get("notes") or [])
+    assert payload["source"] == "synthetic"
+    assert len(payload["contracts"]) >= 5
+    # Both legs priced so the chain study charts can render.
+    row = payload["contracts"][0]
+    assert row["callLtp"] > 0 and row["putLtp"] > 0
+    assert row["callOi"] > 0 and row["putOi"] > 0
+    notes = " ".join(payload.get("notes") or []).lower()
+    assert "teaching" in notes
+    # No live print was available, so the board must say the spot is illustrative.
+    assert "illustrative" in notes
 
 
 def test_option_chain_endpoint_returns_pcr_and_iv_skew(monkeypatch):
@@ -2535,14 +2572,20 @@ def test_option_chain_endpoint_returns_pcr_and_iv_skew(monkeypatch):
     assert response.status_code == 200
     payload = response.json()
     assert payload["symbol"] == "NIFTY"
-    assert payload["source"] == "missing"
-    assert payload["contracts"] == []
-    assert payload["pcr"] is None
+    assert payload["source"] == "synthetic"
+    assert len(payload["contracts"]) >= 5
+    # PCR and IV skew are computed on the teaching board.
+    assert payload["pcr"] is not None and payload["pcr"] > 0
     assert payload["lotSize"] == 65
-    assert any("did not load" in note.lower() for note in payload.get("notes") or [])
+    assert any("teaching" in note.lower() for note in payload.get("notes") or [])
 
 
 def test_futures_ticket_preview_survives_quote_http_404(monkeypatch):
+    """A quote 404 with a stale expiry must still yield a usable paper ticket.
+
+    Policy: the preview falls back to the teaching board and the nearest listed
+    contract, so paper F&O practice is not blocked by a dead exchange feed.
+    """
     from fastapi import HTTPException
 
     def _boom(symbol):
@@ -2564,8 +2607,15 @@ def test_futures_ticket_preview_survives_quote_http_404(monkeypatch):
             "orderType": "MARKET",
         },
     )
-    assert response.status_code == 503
-    assert "did not load" in response.json()["detail"].lower()
+    assert response.status_code == 200
+    payload = response.json()
+    # Falls back to a real listed expiry rather than 503-ing the learner out.
+    assert payload["expiry"] and payload["expiry"] != "1999-01-01"
+    assert payload["contractSymbol"].endswith("FUT")
+    assert "-" not in payload["contractSymbol"]
+    assert payload["quantity"] == payload["lotSize"] * payload["lots"]
+    assert payload["notionalValue"] > 0
+    assert payload["estimatedMargin"] > 0
 
 
 def test_futures_ticket_preview_endpoint_returns_margin_and_notional(monkeypatch):

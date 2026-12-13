@@ -1,4 +1,5 @@
 package com.bysel.trader.ui.screens
+import com.bysel.trader.portfolio.PaperFoMark
 import com.bysel.trader.ui.components.ChainStudyCharts
 import com.bysel.trader.ui.components.chainMaxPain
 import com.bysel.trader.ui.format.usFmt
@@ -2350,6 +2351,12 @@ fun DerivativesIntelligenceScreen(
                             )
                         }
                         chainContracts.forEach { contract ->
+                            val callSymbol = PaperFoMark.optionSymbol(
+                                chain.symbol, chain.expiry, contract.strike, call = true,
+                            )
+                            val putSymbol = PaperFoMark.optionSymbol(
+                                chain.symbol, chain.expiry, contract.strike, call = false,
+                            )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -2369,6 +2376,15 @@ fun DerivativesIntelligenceScreen(
                                             fontSize = 10.sp,
                                             maxLines = 1,
                                         )
+                                        if (!callSymbol.isNullOrBlank()) {
+                                            Text(
+                                                callSymbol,
+                                                color = LocalAppTheme.current.textSecondary,
+                                                fontSize = 9.sp,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
                                     }
                                 }
                                 Text(
@@ -2399,6 +2415,16 @@ fun DerivativesIntelligenceScreen(
                                             fontSize = 10.sp,
                                             maxLines = 1,
                                         )
+                                        if (!putSymbol.isNullOrBlank()) {
+                                            Text(
+                                                putSymbol,
+                                                color = LocalAppTheme.current.textSecondary,
+                                                fontSize = 9.sp,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                textAlign = TextAlign.End,
+                                            )
+                                        }
                                     }
                                 }
                             }

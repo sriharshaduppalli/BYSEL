@@ -53,5 +53,17 @@ class HoldingsClassifierTest {
             HoldingAssetClass.FNO,
             HoldingsClassifier.classify("NIFTY24SEPCE25000"),
         )
+        assertEquals(
+            HoldingAssetClass.FNO,
+            HoldingsClassifier.classify("RELIANCE26DEC1600CE"),
+        )
+        assertEquals(
+            HoldingAssetClass.FNO,
+            HoldingsClassifier.classify("NIFTY26D1524500CE"),
+        )
+        assertEquals(
+            HoldingAssetClass.FNO,
+            HoldingsClassifier.classify("NIFTY26DECFUT"),
+        )
     }
 }

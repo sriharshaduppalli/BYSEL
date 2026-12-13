@@ -20,7 +20,9 @@ object HoldingsClassifier {
         "SENSEXIETF", "BANKIETF", "IT IETF", "NEXT50IETF",
     )
     private val FNO_EXPIRY = Regex(
-        """\d{2}(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)(FUT|CE|PE)\d*""",
+        """\d{2}(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)(FUT|CE|PE)\d*""" +
+            """|\d{2}(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\d+(CE|PE)""" +
+            """|\d{2}[1-9OND]\d{2}\d+(CE|PE)""",
         RegexOption.IGNORE_CASE,
     )
 

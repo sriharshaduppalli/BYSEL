@@ -897,6 +897,13 @@ def _generate_option_chain(symbol: str, expiry: str) -> OptionChainResponse:
             )
     except Exception as exc:
         logger.warning("option_chain_live_failed symbol=%s reason=%s", symbol, exc)
+    # The exchange blocked the chain (common on datacenter IPs). Fall back to the
+    # teaching board rather than returning an empty chain, so paper practice stays
+    # usable. It is labelled source="synthetic" with explanatory notes.
+    try:
+        return _generate_synthetic_option_chain(symbol=symbol, expiry=expiry)
+    except Exception as exc:
+        logger.warning("option_chain_synthetic_failed symbol=%s reason=%s", symbol, exc)
     return _missing_option_chain(symbol=symbol, expiry=expiry)
 
 
@@ -962,7 +969,7 @@ def _generate_synthetic_futures_contracts(symbol: str) -> FuturesContractsRespon
 
         margin_pct = round(min(0.22, 0.11 + (abs(oi_change) / 12000.0) + (idx * 0.01)), 4)
         margin_per_lot = round(contract_last * lot_size * margin_pct, 2)
-        contract_symbol = f"{normalized_symbol}-{expiry_date.strftime('%d%b%y').upper()}-FUT"
+        contract_symbol = fo_contracts.nse_future_symbol(normalized_symbol, expiry_date)
 
         contracts.append(
             FuturesContract(
@@ -1037,6 +1044,11 @@ def _generate_futures_contracts(symbol: str) -> FuturesContractsResponse:
                 )
     except Exception as exc:
         logger.warning("futures_contracts_live_failed symbol=%s reason=%s", normalized_symbol, exc)
+    # Teaching fallback so paper futures practice is not a dead end.
+    try:
+        return _generate_synthetic_futures_contracts(symbol=normalized_symbol)
+    except Exception as exc:
+        logger.warning("futures_contracts_synthetic_failed symbol=%s reason=%s", normalized_symbol, exc)
     return _missing_futures_contracts(normalized_symbol)
 
 
@@ -2485,6 +2497,8 @@ class AiQuery(BaseModel):
     tier: Optional[str] = "auto"
     screen_context: Optional[Dict] = None  # {symbol, scanner_mode, source} from the open screen
     watchlist: Optional[List[str]] = None  # client symbols only — never treated as live P&L
+    order_snapshot_base64: Optional[str] = None  # Base64 JPEG/PNG order-book screenshot
+    order_rows: Optional[List[Dict]] = None  # Structured paper orders / triggers / holdings
 
 
 class AiFeedbackBody(BaseModel):
@@ -2709,6 +2723,71 @@ async def ai_ask_endpoint(
     # App may wrap as "user_query:… | context:…". Intent / greetings must see only
     # the user's words — otherwise "hi" never short-circuits and becomes a stock.
     user_text = _extract_user_query(body.query)
+    try:
+        from ..order_snapshot_xray import build_orders_xray_answer, is_order_xray_request
+
+        if is_order_xray_request(
+            user_text,
+            order_snapshot_base64=body.order_snapshot_base64,
+            order_rows=body.order_rows,
+        ):
+            db_order_rows: list[dict] = []
+            if auth_user_id is not None and not body.order_rows:
+                try:
+                    pending_triggers = (
+                        db.query(TriggerOrderModel)
+                        .filter(TriggerOrderModel.user_id == auth_user_id)
+                        .order_by(TriggerOrderModel.created_at.desc())
+                        .limit(5)
+                        .all()
+                    )
+                    for t in pending_triggers:
+                        db_order_rows.append(
+                            {
+                                "symbol": t.symbol,
+                                "side": t.side,
+                                "qty": t.qty,
+                                "order_price": t.trigger_price,
+                                "order_type": t.trigger_type or "TRIGGER",
+                                "status": t.status or "PENDING",
+                            }
+                        )
+                    holdings_db = (
+                        db.query(HoldingModel)
+                        .filter(HoldingModel.user_id == auth_user_id, HoldingModel.qty > 0)
+                        .limit(5)
+                        .all()
+                    )
+                    for h in holdings_db:
+                        db_order_rows.append(
+                            {
+                                "symbol": h.symbol,
+                                "side": "BUY",
+                                "qty": h.qty,
+                                "order_price": h.avg_price,
+                                "order_type": "HOLDING",
+                                "status": "OPEN",
+                            }
+                        )
+                except Exception:
+                    pass
+            xray_res = build_orders_xray_answer(
+                query=user_text,
+                order_snapshot_base64=body.order_snapshot_base64,
+                order_rows=body.order_rows,
+                db_orders=db_order_rows,
+            )
+            return {
+                "answer": xray_res["answer"],
+                "source": "indian-stock-llm",
+                "tier_requested": requested_tier,
+                "confidence": xray_res.get("confidence", 0.92),
+                "symbol": xray_res.get("symbol"),
+                "suggestions": xray_res.get("suggestions", []),
+                "intent": "order_xray",
+            }
+    except Exception as _xray_err:
+        logger.debug("Order X-Ray handler skipped: %s", _xray_err)
     _screen = body.screen_context if isinstance(body.screen_context, dict) else {}
     _screen_symbol = str(_screen.get("symbol") or _screen.get("chart_symbol") or "").strip().upper()
     if _screen_symbol and re.search(

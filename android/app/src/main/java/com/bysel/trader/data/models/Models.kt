@@ -241,6 +241,10 @@ data class AiQuery(
     val watchlist: List<String>? = null,
     @com.google.gson.annotations.SerializedName("screen_context")
     val screenContext: Map<String, String>? = null,
+    @com.google.gson.annotations.SerializedName("order_snapshot_base64")
+    val orderSnapshotBase64: String? = null,
+    @com.google.gson.annotations.SerializedName("order_rows")
+    val orderRows: List<Map<String, String>>? = null,
 )
 
 data class AiFeedbackRequest(

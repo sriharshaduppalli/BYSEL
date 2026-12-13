@@ -45,7 +45,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.util.Base64
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.bysel.trader.viewmodel.ChatMessage
 import com.bysel.trader.ui.theme.LocalAppTheme
 import com.bysel.trader.ui.theme.PulsingDots
@@ -84,12 +96,29 @@ fun AiAssistantScreen(
     onAiFeedback: ((query: String, answer: String, helpful: Boolean) -> Unit)? = null,
     /** Only warm while the AI tab is visible — avoids competing with wallet/holdings on Home. */
     isActive: Boolean = true,
+    onSendOrderSnapshot: (base64Image: String, caption: String) -> Unit = { _, _ -> },
+    onReviewPaperOrders: () -> Unit = {},
 ) {
     var query by remember { mutableStateOf("") }
+    var pendingSnapshotBase64 by remember { mutableStateOf<String?>(null) }
     var inputFocused by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val appTheme = LocalAppTheme.current
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            coroutineScope.launch {
+                val encoded = encodeUriToJpegBase64(context, uri)
+                if (!encoded.isNullOrBlank()) {
+                    pendingSnapshotBase64 = encoded
+                }
+            }
+        }
+    }
     val adaptiveSuggestions = remember(chatHistory, selectedSymbol) {
         buildAdaptiveSuggestions(selectedSymbol, chatHistory)
     }
@@ -235,6 +264,12 @@ fun AiAssistantScreen(
                 onSuggestionClick = onSuggestionClick,
                 suggestions = adaptiveSuggestions,
                 focusedSymbol = selectedSymbol,
+                onUploadOrderSnapshotClick = {
+                    photoPickerLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
+                onReviewPaperOrdersClick = onReviewPaperOrders,
             )
         } else {
             LazyColumn(
@@ -279,7 +314,64 @@ fun AiAssistantScreen(
             }
         }
 
+        // Attached Order Snapshot pill (when a screenshot is selected)
+        if (!pendingSnapshotBase64.isNullOrBlank()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(appTheme.tintedSurface(appTheme.primary))
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        Icons.Filled.AddPhotoAlternate,
+                        contentDescription = null,
+                        tint = appTheme.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Screenshot attached · orders, holdings or market depth — add a note or tap Send",
+                        color = appTheme.text,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                    )
+                }
+                IconButton(
+                    onClick = { pendingSnapshotBase64 = null },
+                    modifier = Modifier.size(28.dp),
+                ) {
+                    Icon(
+                        Icons.Filled.Close,
+                        contentDescription = "Remove snapshot",
+                        tint = appTheme.textSecondary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+        }
+
         // Composer sits above the keyboard; inner field is tall enough that typed text is not clipped.
+        val canSend = (query.isNotBlank() || !pendingSnapshotBase64.isNullOrBlank()) && !isLoading
+        val dispatchSend: () -> Unit = {
+            if (canSend) {
+                val snap = pendingSnapshotBase64
+                val text = query.trim()
+                if (!snap.isNullOrBlank()) {
+                    onSendOrderSnapshot(snap, text)
+                    pendingSnapshotBase64 = null
+                } else {
+                    onSendQuery(text)
+                }
+                query = ""
+                focusManager.clearFocus()
+            }
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -288,6 +380,22 @@ fun AiAssistantScreen(
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
+            IconButton(
+                onClick = {
+                    photoPickerLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
+                enabled = !isLoading,
+                modifier = Modifier.size(48.dp),
+            ) {
+                Icon(
+                    Icons.Filled.AddPhotoAlternate,
+                    contentDescription = "Attach a broker screenshot",
+                    tint = if (!pendingSnapshotBase64.isNullOrBlank()) appTheme.primary else appTheme.textSecondary,
+                )
+            }
+            Spacer(modifier = Modifier.width(4.dp))
             val fieldShape = RoundedCornerShape(16.dp)
             BasicTextField(
                 value = query,
@@ -309,18 +417,16 @@ fun AiAssistantScreen(
                 maxLines = 5,
                 singleLine = false,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = {
-                    if (query.isNotBlank() && !isLoading) {
-                        onSendQuery(query.trim())
-                        query = ""
-                        focusManager.clearFocus()
-                    }
-                }),
+                keyboardActions = KeyboardActions(onSend = { dispatchSend() }),
                 decorationBox = { innerTextField ->
                     Box(modifier = Modifier.fillMaxWidth()) {
                         if (query.isEmpty()) {
                             Text(
-                                stringResource(R.string.ai_placeholder),
+                                if (!pendingSnapshotBase64.isNullOrBlank()) {
+                                    "Add a note, or tap Send to analyse the screenshot..."
+                                } else {
+                                    stringResource(R.string.ai_placeholder)
+                                },
                                 color = appTheme.textSecondary,
                                 fontSize = 16.sp,
                                 lineHeight = 22.sp,
@@ -332,14 +438,8 @@ fun AiAssistantScreen(
             )
             Spacer(modifier = Modifier.width(8.dp))
             FilledIconButton(
-                onClick = {
-                    if (query.isNotBlank() && !isLoading) {
-                        onSendQuery(query.trim())
-                        query = ""
-                        focusManager.clearFocus()
-                    }
-                },
-                enabled = query.isNotBlank() && !isLoading,
+                onClick = { dispatchSend() },
+                enabled = canSend,
                 modifier = Modifier.size(48.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = appTheme.primary,
@@ -357,6 +457,33 @@ fun AiAssistantScreen(
         }
     }
 }
+
+private suspend fun encodeUriToJpegBase64(context: Context, uri: Uri): String? =
+    withContext(Dispatchers.IO) {
+        try {
+            val rawBytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                ?: return@withContext null
+            val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, boundsOpts)
+            val maxDim = 1024
+            var sampleSize = 1
+            while (
+                boundsOpts.outWidth / sampleSize > maxDim ||
+                boundsOpts.outHeight / sampleSize > maxDim
+            ) {
+                sampleSize *= 2
+            }
+            val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+            val bmp = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, decodeOpts)
+                ?: return@withContext null
+            val out = ByteArrayOutputStream()
+            bmp.compress(Bitmap.CompressFormat.JPEG, 75, out)
+            bmp.recycle()
+            Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+        } catch (_: Exception) {
+            null
+        }
+    }
 
 private fun buildSymbolSuggestions(symbol: String): List<Pair<String, androidx.compose.ui.graphics.vector.ImageVector>> = listOf(
     "Buy or sell case for $symbol" to Icons.AutoMirrored.Filled.TrendingUp,
@@ -768,6 +895,8 @@ private fun WelcomeContent(
     onSuggestionClick: (String) -> Unit,
     suggestions: List<Pair<String, androidx.compose.ui.graphics.vector.ImageVector>>,
     focusedSymbol: String? = null,
+    onUploadOrderSnapshotClick: () -> Unit = {},
+    onReviewPaperOrdersClick: () -> Unit = {},
 ) {
     val theme = LocalAppTheme.current
     Column(
@@ -822,7 +951,27 @@ private fun WelcomeContent(
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SuggestionChip(
+                text = "Upload Screenshot",
+                icon = Icons.Filled.AddPhotoAlternate,
+                modifier = Modifier.weight(1f),
+                onClick = onUploadOrderSnapshotClick,
+            )
+            SuggestionChip(
+                text = "Review My Orders",
+                icon = Icons.Filled.FactCheck,
+                modifier = Modifier.weight(1f),
+                onClick = onReviewPaperOrdersClick,
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
 
         Text(
             stringResource(R.string.ai_try_asking),

@@ -33,3 +33,5 @@ miss_clusters.json
 **/embedding_cache/**
 android/hist.json
 out.json
+backend/.cache/
+backend/llm_data/embedding_cache.json
