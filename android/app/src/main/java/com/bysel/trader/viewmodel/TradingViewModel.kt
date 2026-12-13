@@ -475,8 +475,27 @@ class TradingViewModel(
     private val _pendingTradeWorkspace = MutableStateFlow<Int?>(null)
     val pendingTradeWorkspace: StateFlow<Int?> = _pendingTradeWorkspace.asStateFlow()
 
+    /** One-shot symbol to preload into whichever practice desk opens next. */
+    private val _pendingPracticeSymbol = MutableStateFlow<String?>(null)
+    val pendingPracticeSymbol: StateFlow<String?> = _pendingPracticeSymbol.asStateFlow()
+
     fun requestTradeWorkspace(index: Int) {
         _pendingTradeWorkspace.value = index.coerceIn(0, 2)
+    }
+
+    /** Open a practice desk preloaded with [symbol] (used by scanner tap-through). */
+    fun requestPracticeOn(symbol: String, workspace: Int) {
+        val cleaned = symbol.trim().uppercase()
+        if (cleaned.isNotBlank()) {
+            _pendingPracticeSymbol.value = cleaned
+        }
+        _pendingTradeWorkspace.value = workspace.coerceIn(0, 2)
+    }
+
+    fun consumePendingPracticeSymbol(): String? {
+        val value = _pendingPracticeSymbol.value
+        _pendingPracticeSymbol.value = null
+        return value
     }
 
     fun clearPendingTradeWorkspace() {

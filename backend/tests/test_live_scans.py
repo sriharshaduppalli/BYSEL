@@ -274,6 +274,73 @@ def test_live_scan_endpoints_shape(client, monkeypatch):
     assert bad.status_code == 400
 
 
+def test_intraday_open_and_gap_scans(monkeypatch):
+    quotes = [
+        _quote("OPENHI", 100.0, open=99.9, high=99.95, low=95.0),            # opened at high
+        _quote("OPENLO", 96.0, open=95.05, high=100.0, low=95.0),            # opened at low
+        _quote("RECOVER", 100.5, open=100.0, high=101.0, low=97.0),          # dipped 3%, back above open
+        _quote("FADED", 99.0, open=100.0, high=102.5, low=98.5),             # rose 2.5%, fell below open
+        _quote("GAPUP", 103.0, open=102.0, high=104.0, low=101.5, previousClose=100.0),  # +2% gap, holding
+        _quote("GAPDN", 97.0, open=98.0, high=99.0, low=96.5, previousClose=100.0),      # -2% gap, bleeding
+        _quote("NOCUE", 100.0, open=100.0, high=101.0, low=99.0, previousClose=100.0),   # quiet
+    ]
+    monkeypatch.setattr(live_scans, "_quote_rows", lambda: (quotes, 7))
+    monkeypatch.setattr(live_scans, "_name_for", lambda s: "")
+
+    def syms(mode):
+        return [r["symbol"] for r in live_scans._build_quote_scan(mode, 50, True)["rows"]]
+
+    assert "OPENHI" in syms("open_at_high")
+    assert "OPENLO" in syms("open_at_low")
+    assert "RECOVER" in syms("intraday_recovery")
+    assert "FADED" in syms("intraday_fall_from_open")
+    assert "GAPUP" in syms("gap_up_holding")
+    assert "GAPDN" in syms("gap_down_holding")
+    for mode in ("open_at_high", "open_at_low", "intraday_recovery", "intraday_fall_from_open",
+                 "gap_up_holding", "gap_down_holding"):
+        assert "NOCUE" not in syms(mode), f"quiet quote must not fire {mode}"
+
+
+def test_candlestick_detector_matches_textbook_cases():
+    def bar(o, h, l, c):
+        return {"open": o, "high": h, "low": l, "close": c}
+
+    filler = bar(116, 117, 114, 115)
+    # Bullish engulfing after a dip: red 110→105 then green 104→112
+    hits = live_scans._candlestick_hits([
+        filler, bar(115, 116, 111, 112), bar(110, 111, 104, 105), bar(104, 112.5, 103.5, 112),
+    ])
+    patterns = [h["pattern"] for h in hits]
+    assert "bullish_engulfing" in patterns
+
+    # Hammer after a fall: small body near top, long lower wick
+    hits = live_scans._candlestick_hits([
+        filler, bar(120, 121, 118, 118.5), bar(118, 118.5, 110, 112), bar(112, 113, 104, 112.5),
+    ])
+    patterns = [h["pattern"] for h in hits]
+    assert "hammer" in patterns
+
+    # Three white soldiers: strong green bars, small wicks, closes stepping up
+    hits = live_scans._candlestick_hits([
+        filler, bar(100, 100.8, 99.9, 100.6), bar(100.7, 101.7, 100.6, 101.5), bar(101.6, 103.0, 101.5, 102.9),
+    ])
+    patterns = [h["pattern"] for h in hits]
+    assert "three_white_soldiers" in patterns
+
+    # Doji: open ≈ close
+    hits = live_scans._candlestick_hits([
+        filler, bar(100, 102, 99, 100.5), bar(101, 103, 100, 102), bar(101.5, 103.5, 99.5, 101.6),
+    ])
+    patterns = [h["pattern"] for h in hits]
+    assert "doji" in patterns
+
+    # Quiet mid-range bars: no directional pattern
+    quiet = live_scans._candlestick_hits([
+        filler, bar(100, 100.4, 99.8, 100.1), bar(100.1, 100.5, 99.9, 100.2), bar(100.2, 100.6, 100.0, 100.3),
+    ])
+    assert all(h["pattern"] in {"doji"} for h in quiet)
+
+
 def test_fo_scan_endpoint_shape(client, monkeypatch):
     monkeypatch.setattr(
         "app.routes.get_fo_scan_pack",

@@ -1457,6 +1457,8 @@ data class LiveScanRow(
     @SerializedName("scanValue") val scanValue: Double? = null,
     @SerializedName("volume") val volume: Long? = null,
     @SerializedName("avgVolume") val avgVolume: Long? = null,
+    @SerializedName("pattern") val pattern: String? = null,
+    @SerializedName("side") val side: String? = null,
 )
 
 data class LiveScanResponse(

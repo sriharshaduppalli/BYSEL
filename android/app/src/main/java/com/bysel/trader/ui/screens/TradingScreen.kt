@@ -1192,6 +1192,16 @@ private fun FuturesRadarScreen(
     var underlyingInput by rememberSaveable { mutableStateOf(startSymbol) }
     var practiceSymbol by rememberSaveable { mutableStateOf(startSymbol) }
     var selectedExpiry by rememberSaveable { mutableStateOf<String?>(null) }
+    // One-shot deep-link from the Scanner: preload the tapped symbol before
+    // the practice effects below run.
+    LaunchedEffect(Unit) {
+        viewModel.consumePendingPracticeSymbol()?.let { pending ->
+            if (pending != practiceSymbol) {
+                underlyingInput = pending
+                practiceSymbol = pending
+            }
+        }
+    }
     var marketOpen by remember(marketStatus?.isOpen) {
         mutableStateOf(marketStatus?.isOpen ?: MarketSession.isOpen())
     }

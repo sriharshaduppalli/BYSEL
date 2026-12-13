@@ -1393,6 +1393,14 @@ fun BYSELApp(
                                         viewModel.requestTradeWorkspace(2)
                                         selectRootTab(2)
                                     },
+                                    onPracticeOptions = { symbol ->
+                                        viewModel.requestPracticeOn(symbol, 1)
+                                        selectRootTab(2)
+                                    },
+                                    onPracticeFutures = { symbol ->
+                                        viewModel.requestPracticeOn(symbol, 2)
+                                        selectRootTab(2)
+                                    },
                                     onAskAi = { query ->
                                         viewModel.askAi(query)
                                         navigatePushingCurrent(1)

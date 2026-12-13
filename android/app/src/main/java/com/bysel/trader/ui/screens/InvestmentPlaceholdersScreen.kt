@@ -2007,6 +2007,16 @@ fun DerivativesIntelligenceScreen(
     var symbol by rememberSaveable { mutableStateOf(startSymbol) }
     var practiceSymbol by rememberSaveable { mutableStateOf(startSymbol) }
     var expiry by rememberSaveable { mutableStateOf(FoContractFacts.nextExpiryFor(startSymbol).toString()) }
+    // One-shot deep-link from the Scanner: preload the tapped symbol before
+    // the chain effects below run.
+    LaunchedEffect(Unit) {
+        viewModel.consumePendingPracticeSymbol()?.let { pending ->
+            if (pending != practiceSymbol) {
+                symbol = pending
+                practiceSymbol = pending
+            }
+        }
+    }
     var showMoreStrikes by rememberSaveable { mutableStateOf(false) }
     var showGreeks by rememberSaveable { mutableStateOf(false) }
     var chainSide by rememberSaveable { mutableStateOf("BOTH") }

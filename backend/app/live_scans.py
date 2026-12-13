@@ -54,10 +54,17 @@ QUOTE_SCAN_MODES: Tuple[str, ...] = (
     "unusual_volume",
     "big_mover_up",
     "big_mover_down",
+    "open_at_high",
+    "open_at_low",
+    "intraday_recovery",
+    "intraday_fall_from_open",
+    "gap_up_holding",
+    "gap_down_holding",
 )
 HISTORY_SCAN_MODES: Tuple[str, ...] = (
     "pivot_breakout",
     "pivot_breakdown",
+    "candlestick_patterns",
 )
 LIVE_SCAN_MODES: Tuple[str, ...] = QUOTE_SCAN_MODES + HISTORY_SCAN_MODES
 
@@ -75,6 +82,13 @@ _SCAN_LABELS: Dict[str, str] = {
     "big_mover_down": "Big movers down (5%+)",
     "pivot_breakout": "Pivot R1 breakout",
     "pivot_breakdown": "Pivot S1 breakdown",
+    "candlestick_patterns": "Candlestick patterns (daily)",
+    "open_at_high": "Opened at day high",
+    "open_at_low": "Opened at day low",
+    "intraday_recovery": "Intraday recovery (V-shape)",
+    "intraday_fall_from_open": "Faded from open",
+    "gap_up_holding": "Gap-up holding",
+    "gap_down_holding": "Gap-down holding",
 }
 
 _SCAN_EDUCATION: Dict[str, List[str]] = {
@@ -115,6 +129,32 @@ _SCAN_EDUCATION: Dict[str, List[str]] = {
     "pivot_breakdown": [
         "S1 = 2P − H from yesterday's range. Breaking S1 with volume is an intraday bearish continuation cue.",
     ],
+    "open_at_high": [
+        "Opening at the day high and staying there all session is one-way selling pressure absence — often seen in gap-ups that never fill.",
+        "If it closes at the open too, that is a strong-conviction candle institutions like to own.",
+    ],
+    "open_at_low": [
+        "Opening at the low and never revisiting it means sellers were absorbed at the bell — commonly the start of a steady up-trend day.",
+    ],
+    "intraday_recovery": [
+        "The stock dipped 2%+ below its open and clawed back above it. Buyers stepped in on the dip — the session low becomes the reference stop for intraday traders.",
+        "A recovery on rising volume is far more meaningful than one on a fading tape.",
+    ],
+    "intraday_fall_from_open": [
+        "Rose 2%+ above the open, then fell back below it — morning buyers are trapped. Momentum days rarely look like this.",
+    ],
+    "gap_up_holding": [
+        "Gapped up 1%+ at the open and is still holding above the open price. Unfilled gaps that hold act as support for the rest of the week.",
+    ],
+    "gap_down_holding": [
+        "Gapped down 1%+ and keeps making lower highs — usually news-driven. Check whether the whole sector gapped (macro) before blaming the company.",
+    ],
+    "candlestick_patterns": [
+        "A candlestick pattern is a 1–3 bar story about who won the session: buyers, sellers, or nobody. They are strongest at known support/resistance and weakest mid-range.",
+        "Engulfing needs a real body (open-to-close) swallowing the previous bar — wicks do not count.",
+        "Hammers/shooting stars only mean something AFTER a run: a hammer after a fall is a bottoming cue; the same candle mid-rally is noise.",
+        "One pattern is a cue, never a trade. Confirm with volume and the larger trend.",
+    ],
 }
 
 
@@ -139,6 +179,123 @@ def _store(key: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     with _CACHE_LOCK:
         _SCAN_CACHE[key] = (time.time(), dict(payload))
     return dict(payload)
+
+
+# ------------------------- candlestick detection -------------------------
+
+# Classic 1-3 bar patterns on completed daily bars. Deliberately strict
+# definitions: a mid-range doji is noise, so each cue carries its context
+# check (prior trend) and every row says what it means in plain English.
+
+_CANDLE_EDUCATION: Dict[str, List[str]] = {
+    "bullish_engulfing": [
+        "Bullish engulfing: a green body that fully swallows the previous red body — buyers erased an entire session of selling.",
+        "Strongest after a decline and near support; weak mid-range or on tiny bodies.",
+    ],
+    "bearish_engulfing": [
+        "Bearish engulfing: a red body that fully swallows the previous green body — sellers erased a whole session of buying.",
+        "Strongest after an advance and near resistance.",
+    ],
+    "hammer": [
+        "Hammer: long lower wick, small body at the top — sellers pushed it down hard and buyers took it all back before the close.",
+        "A bottoming cue only after a fall; the same candle in a rally is noise.",
+    ],
+    "shooting_star": [
+        "Shooting star: long upper wick, small body at the bottom — buyers pushed it up and sellers slapped it all back.",
+        "A topping cue only after a rise.",
+    ],
+    "morning_star": [
+        "Morning star: a big red bar, a small hesitation bar, then a strong green bar — a three-session bottoming story.",
+    ],
+    "evening_star": [
+        "Evening star: a big green bar, a small hesitation bar, then a strong red bar — a three-session topping story.",
+    ],
+    "three_white_soldiers": [
+        "Three white soldiers: three strong green bars, each closing higher — steady institutional buying, not a one-day spike.",
+    ],
+    "three_black_crows": [
+        "Three black crows: three strong red bars, each closing lower — persistent distribution, not panic.",
+    ],
+    "doji": [
+        "Doji: open and close nearly equal — total indecision. On its own it means 'wait', at a swing high or low it can mark the turn.",
+    ],
+}
+
+
+def _candlestick_hits(bars: List[Dict[str, float]]) -> List[Dict[str, Any]]:
+    """Detect classic patterns on the last 1-3 completed daily bars.
+
+    bars: oldest-first dicts with open/high/low/close. Returns
+    [{"pattern", "side", "detail"}] — educational cues, not signals.
+    """
+    if len(bars) < 4:
+        return []
+    b1, b2, b3 = bars[-3], bars[-2], bars[-1]
+
+    def body(b: Dict[str, float]) -> float:
+        return abs(b["close"] - b["open"])
+
+    def rng(b: Dict[str, float]) -> float:
+        return max(1e-9, b["high"] - b["low"])
+
+    def is_green(b: Dict[str, float]) -> bool:
+        return b["close"] > b["open"]
+
+    def upper_wick(b: Dict[str, float]) -> float:
+        return b["high"] - max(b["open"], b["close"])
+
+    def lower_wick(b: Dict[str, float]) -> float:
+        return min(b["open"], b["close"]) - b["low"]
+
+    def falling() -> bool:
+        return b1["close"] < b1["open"] or b2["close"] < b2["open"]
+
+    def rising() -> bool:
+        return b1["close"] > b1["open"] or b2["close"] > b2["open"]
+
+    hits: List[Dict[str, Any]] = []
+    # Engulfing (needs real bodies on both bars)
+    if body(b3) > body(b2) * 1.1 and is_green(b3) and not is_green(b2) and falling():
+        hits.append({"pattern": "bullish_engulfing", "side": "bullish", "detail": "Green body swallowed the prior red body after a dip"})
+    if body(b3) > body(b2) * 1.1 and not is_green(b3) and is_green(b2) and rising():
+        hits.append({"pattern": "bearish_engulfing", "side": "bearish", "detail": "Red body swallowed the prior green body after a rise"})
+    # Hammer / shooting star (body ≤ 40% of range, dominant wick ≥ 2× body)
+    if rng(b3) > 0 and body(b3) <= rng(b3) * 0.4:
+        if lower_wick(b3) >= 2.0 * body(b3) and upper_wick(b3) <= body(b3) and falling():
+            hits.append({"pattern": "hammer", "side": "bullish", "detail": f"Lower wick {lower_wick(b3) / rng(b3):.0%} of the range after a dip"})
+        if upper_wick(b3) >= 2.0 * body(b3) and lower_wick(b3) <= body(b3) and rising():
+            hits.append({"pattern": "shooting_star", "side": "bearish", "detail": f"Upper wick {upper_wick(b3) / rng(b3):.0%} of the range after a rise"})
+    # Stars
+    mid_small = body(b2) <= rng(b2) * 0.5 if rng(b2) > 0 else False
+    if body(b1) > body(b3) * 0.8 and mid_small and is_green(b3) and not is_green(b1) and falling():
+        if b3["close"] >= (b1["open"] + b1["close"]) / 2:
+            hits.append({"pattern": "morning_star", "side": "bullish", "detail": "Red bar, hesitation bar, strong green recovery"})
+    if body(b1) > body(b3) * 0.8 and mid_small and not is_green(b3) and is_green(b1) and rising():
+        if b3["close"] <= (b1["open"] + b1["close"]) / 2:
+            hits.append({"pattern": "evening_star", "side": "bearish", "detail": "Green bar, hesitation bar, strong red reversal"})
+    # Soldiers / crows: three same-colour bars, closes stepping, each with a
+    # real body relative to its OWN range (small wicks — decisive sessions).
+    def body_ratio(b: Dict[str, float]) -> float:
+        return body(b) / rng(b)
+
+    three_green = (
+        all(is_green(b) for b in (b1, b2, b3))
+        and b3["close"] > b2["close"] > b1["close"]
+        and min(body_ratio(b1), body_ratio(b2), body_ratio(b3)) >= 0.6
+    )
+    if three_green:
+        hits.append({"pattern": "three_white_soldiers", "side": "bullish", "detail": "Three consecutive strong green closes"})
+    three_red = (
+        all(not is_green(b) for b in (b1, b2, b3))
+        and b3["close"] < b2["close"] < b1["close"]
+        and min(body_ratio(b1), body_ratio(b2), body_ratio(b3)) >= 0.6
+    )
+    if three_red:
+        hits.append({"pattern": "three_black_crows", "side": "bearish", "detail": "Three consecutive strong red closes"})
+    # Doji
+    if rng(b3) > 0 and body(b3) <= rng(b3) * 0.1:
+        hits.append({"pattern": "doji", "side": "neutral", "detail": "Open ≈ close — indecision at the print"})
+    return hits
 
 
 def _quote_rows() -> Tuple[List[Dict[str, Any]], int]:
@@ -245,6 +402,34 @@ def _scan_from_quote(q: Dict[str, Any], mode: str) -> Optional[Tuple[str, Option
     elif mode == "big_mover_down":
         if pct <= -5.0:
             return (f"Down {abs(pct):.1f}% today", pct)
+    elif mode == "open_at_high":
+        o, h = float(q.get("open") or 0.0), float(day_high or 0.0)
+        if o > 0 and h > 0 and o >= h * 0.998:
+            return ("Opened at the day's high and never traded above it", 0.0)
+    elif mode == "open_at_low":
+        o, l = float(q.get("open") or 0.0), float(day_low or 0.0)
+        if o > 0 and l > 0 and o <= l * 1.002:
+            return ("Opened at the day's low — sellers absorbed at the bell", 0.0)
+    elif mode == "intraday_recovery":
+        o, l = float(q.get("open") or 0.0), float(day_low or 0.0)
+        if o > 0 and l > 0 and l <= o * 0.98 and last >= o:
+            dip = round((o - l) / o * 100.0, 1)
+            return (f"Dipped {dip}% below open, recovered above it — V-shape session", dip)
+    elif mode == "intraday_fall_from_open":
+        o, h = float(q.get("open") or 0.0), float(day_high or 0.0)
+        if o > 0 and h > 0 and h >= o * 1.02 and last <= o:
+            rise = round((h - o) / o * 100.0, 1)
+            return (f"Rose {rise}% above open, then fell back below it — morning buyers trapped", rise)
+    elif mode == "gap_up_holding":
+        o, prev = float(q.get("open") or 0.0), float(q.get("previousClose") or 0.0)
+        if o > 0 and prev > 0 and o >= prev * 1.01 and last >= o:
+            gap = round((o - prev) / prev * 100.0, 1)
+            return (f"Gapped up {gap}% at open and still holds above the open price", gap)
+    elif mode == "gap_down_holding":
+        o, prev = float(q.get("open") or 0.0), float(q.get("previousClose") or 0.0)
+        if o > 0 and prev > 0 and o <= prev * 0.99 and last <= o:
+            gap = round((prev - o) / prev * 100.0, 1)
+            return (f"Gapped down {gap}% and keeps bleeding below the open", gap)
     return None
 
 
@@ -401,11 +586,84 @@ def _build_pivot_scan(mode: str, limit: int, force_refresh: bool) -> Dict[str, A
     return _store(key, payload)
 
 
+def _build_candlestick_scan(limit: int, force_refresh: bool) -> Dict[str, Any]:
+    key = "candle:recent"
+    if not force_refresh:
+        cached = _cached(key, _PIVOT_CACHE_TTL_SECONDS)
+        if cached:
+            return cached
+    from .market_scanner import NIFTY50_UNIVERSE
+
+    universe = [s for s in NIFTY50_UNIVERSE][:40]
+
+    def _bars(symbol: str) -> List[Dict[str, float]]:
+        try:
+            from .market_data import fetch_quote_history
+
+            candles = fetch_quote_history(symbol, period="1mo", interval="1d")
+            out = []
+            for c in candles or []:
+                o, h, l, cl = (float(c.get("open") or 0), float(c.get("high") or 0),
+                               float(c.get("low") or 0), float(c.get("close") or 0))
+                if min(o, h, l, cl) <= 0:
+                    continue
+                out.append({"open": o, "high": h, "low": l, "close": cl})
+            return out[-6:]
+        except Exception as exc:
+            logger.debug("live_scans.candles_failed symbol=%s reason=%s", symbol, exc)
+            return []
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        bar_lists = list(pool.map(_bars, universe))
+    quotes = {str(q.get("symbol") or "").upper(): q for q in _quote_rows()[0]}
+    rows: List[Dict[str, Any]] = []
+    scanned = 0
+    for symbol, bars in zip(universe, bar_lists):
+        if len(bars) < 4:
+            continue
+        scanned += 1
+        for hit in _candlestick_hits(bars):
+            q = quotes.get(symbol, {})
+            rows.append(
+                {
+                    "symbol": symbol,
+                    "name": _name_for(symbol),
+                    "last": round(float(q.get("last") or 0.0), 2),
+                    "pctChange": round(float(q.get("pctChange") or 0.0), 2),
+                    "detail": hit["detail"],
+                    "pattern": hit["pattern"],
+                    "side": hit["side"],
+                    "scanValue": None,
+                    "volume": int(q.get("volume") or 0) or None,
+                    "avgVolume": int(q.get("avgVolume") or 0) or None,
+                }
+            )
+    side_rank = {"bearish": 0, "bullish": 1, "neutral": 2}
+    rows.sort(key=lambda r: (side_rank.get(str(r.get("side")), 3), r["symbol"]))
+    payload = {
+        "mode": "candlestick_patterns",
+        "label": _SCAN_LABELS["candlestick_patterns"],
+        "generatedAt": _now_iso(),
+        "universeSize": len(universe),
+        "quotedCount": scanned,
+        "rows": rows[:limit],
+        "cached": False,
+        "notes": [
+            "Patterns are read off the last 1-3 completed daily bars for the NIFTY-50 universe.",
+            "A candle cue is context, not a trade — confirm with volume and trend.",
+        ],
+        "education": _SCAN_EDUCATION["candlestick_patterns"],
+    }
+    return _store(key, payload)
+
+
 def get_live_scans(mode: str = "unusual_volume", limit: int = 20, force_refresh: bool = False) -> Dict[str, Any]:
     normalized = (mode or "").strip().lower()
     if normalized not in LIVE_SCAN_MODES:
         raise ValueError(f"mode must be one of {', '.join(LIVE_SCAN_MODES)}")
     limit = min(max(int(limit or 20), 5), 50)
+    if normalized == "candlestick_patterns":
+        return _build_candlestick_scan(limit, force_refresh)
     if normalized in HISTORY_SCAN_MODES:
         return _build_pivot_scan(normalized, limit, force_refresh)
     return _build_quote_scan(normalized, limit, force_refresh)

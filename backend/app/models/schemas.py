@@ -904,6 +904,8 @@ class LiveScanRow(BaseModel):
     scanValue: Optional[float] = None
     volume: Optional[int] = None
     avgVolume: Optional[int] = None
+    pattern: Optional[str] = None
+    side: Optional[str] = None
 
 
 class LiveScanResponse(BaseModel):

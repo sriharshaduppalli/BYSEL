@@ -120,6 +120,13 @@ private enum class LiveScanChip(val apiMode: String, val title: String) {
     PIVOT_BREAKDOWN("pivot_breakdown", "Pivot breakdown"),
     DAY_HIGH("day_high", "Day high"),
     DAY_LOW("day_low", "Day low"),
+    OPEN_AT_HIGH("open_at_high", "Open at high"),
+    OPEN_AT_LOW("open_at_low", "Open at low"),
+    INTRADAY_RECOVERY("intraday_recovery", "Recovery"),
+    INTRADAY_FADED("intraday_fall_from_open", "Faded"),
+    GAP_UP("gap_up_holding", "Gap-up holding"),
+    GAP_DOWN("gap_down_holding", "Gap-down holding"),
+    CANDLESTICK("candlestick_patterns", "Candlesticks"),
     BIG_UP("big_mover_up", "Up 5%+"),
     BIG_DOWN("big_mover_down", "Down 5%+"),
 }
@@ -138,6 +145,8 @@ fun ScannerScreen(
     onOpenPaperGym: () -> Unit,
     onOpenOptionsGym: () -> Unit = onOpenPaperGym,
     onOpenFuturesGym: () -> Unit = onOpenPaperGym,
+    onPracticeOptions: (String) -> Unit = { onOpenOptionsGym() },
+    onPracticeFutures: (String) -> Unit = { onOpenFuturesGym() },
     onAskAi: (String) -> Unit = {},
     onPracticeBuy: ((ScannerRow) -> Unit)? = null,
 ) {
@@ -383,6 +392,7 @@ fun ScannerScreen(
                     onOpenFuturesGym = onOpenFuturesGym,
                     onAskAi = onAskAi,
                     onOpenSymbol = { symbol -> onOpenSymbol(ScannerRow(symbol = symbol)) },
+                    onPracticeFutures = onPracticeFutures,
                 )
             }
             selected == ScannerModeChip.LIVE -> {
@@ -404,6 +414,7 @@ fun ScannerScreen(
                             )
                         )
                     },
+                    onPracticeOptions = onPracticeOptions,
                 )
             }
             loading && payload == null -> {
@@ -668,6 +679,7 @@ private fun FoScanBoard(
     onOpenFuturesGym: () -> Unit,
     onAskAi: (String) -> Unit,
     onOpenSymbol: (String) -> Unit,
+    onPracticeFutures: (String) -> Unit,
 ) {
     val theme = LocalAppTheme.current
     LazyColumn(
@@ -721,7 +733,13 @@ private fun FoScanBoard(
         }
 
         item {
-            FoParticipationCard(pack = pack, loading = loading, onRefresh = onRefresh, onOpenSymbol = onOpenSymbol)
+            FoParticipationCard(
+                pack = pack,
+                loading = loading,
+                onRefresh = onRefresh,
+                onOpenSymbol = onOpenSymbol,
+                onPracticeFutures = onPracticeFutures,
+            )
         }
 
         item {
@@ -755,6 +773,7 @@ private fun FoParticipationCard(
     loading: Boolean,
     onRefresh: () -> Unit,
     onOpenSymbol: (String) -> Unit,
+    onPracticeFutures: (String) -> Unit,
 ) {
     val theme = LocalAppTheme.current
     Card(
@@ -795,7 +814,7 @@ private fun FoParticipationCard(
                     )
                 }
                 else -> {
-                    pack.indices.forEach { row -> FoScanRowLine(row, onOpenSymbol) }
+                    pack.indices.forEach { row -> FoScanRowLine(row, onOpenSymbol, onPracticeFutures) }
                     if (pack.stocks.isNotEmpty()) {
                         Text(
                             "Top stock futures by OI change",
@@ -803,7 +822,7 @@ private fun FoParticipationCard(
                             fontWeight = FontWeight.SemiBold,
                             color = theme.text,
                         )
-                        pack.stocks.take(8).forEach { row -> FoScanRowLine(row, onOpenSymbol) }
+                        pack.stocks.take(8).forEach { row -> FoScanRowLine(row, onOpenSymbol, onPracticeFutures) }
                     }
                     pack.pcr.filter { it.pcr != null }.forEach { p ->
                         Text(
@@ -819,7 +838,7 @@ private fun FoParticipationCard(
 }
 
 @Composable
-private fun FoScanRowLine(row: FoScanRow, onOpenSymbol: (String) -> Unit) {
+private fun FoScanRowLine(row: FoScanRow, onOpenSymbol: (String) -> Unit, onPracticeFutures: (String) -> Unit) {
     val theme = LocalAppTheme.current
     Row(
         modifier = Modifier
@@ -847,6 +866,9 @@ private fun FoScanRowLine(row: FoScanRow, onOpenSymbol: (String) -> Unit) {
                 fontSize = 12.sp,
                 color = if (row.pctChange >= 0) theme.positive else theme.negative,
             )
+        }
+        TextButton(onClick = { onPracticeFutures(row.symbol) }, contentPadding = PaddingValues(0.dp)) {
+            Text("Practice", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = theme.primary)
         }
     }
 }
@@ -991,6 +1013,7 @@ private fun LiveScanBoard(
     onSelectChip: (LiveScanChip) -> Unit,
     onRetry: () -> Unit,
     onOpenSymbol: (LiveScanRow) -> Unit,
+    onPracticeOptions: (String) -> Unit,
 ) {
     val theme = LocalAppTheme.current
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1054,7 +1077,7 @@ private fun LiveScanBoard(
                         }
                     }
                     items(payload.rows, key = { "${it.symbol}:${it.detail}" }) { row ->
-                        LiveScanRowCard(row = row, onClick = { onOpenSymbol(row) })
+                        LiveScanRowCard(row = row, onClick = { onOpenSymbol(row) }, onPractice = { onPracticeOptions(row.symbol) })
                     }
                     payload.notes.forEachIndexed { index, note ->
                         item(key = "note_$index") {
@@ -1068,7 +1091,7 @@ private fun LiveScanBoard(
 }
 
 @Composable
-private fun LiveScanRowCard(row: LiveScanRow, onClick: () -> Unit) {
+private fun LiveScanRowCard(row: LiveScanRow, onClick: () -> Unit, onPractice: () -> Unit) {
     val theme = LocalAppTheme.current
     Card(
         modifier = Modifier
@@ -1101,9 +1124,33 @@ private fun LiveScanRowCard(row: LiveScanRow, onClick: () -> Unit) {
                         color = if (row.pctChange >= 0) theme.positive else theme.negative,
                     )
                 }
+                TextButton(onClick = onPractice, contentPadding = PaddingValues(0.dp)) {
+                    Text("Practice", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = theme.primary)
+                }
             }
             if (row.detail.isNotBlank()) {
                 Text(row.detail, fontSize = 12.sp, color = theme.textSecondary, maxLines = 2)
+            }
+            val pattern = row.pattern
+            if (!pattern.isNullOrBlank()) {
+                Text(
+                    pattern.replace('_', ' ').replaceFirstChar { c ->
+                        if (c.isLowerCase()) c.titlecase(Locale.US) else c.toString()
+                    },
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = when (row.side) {
+                        "bullish" -> theme.positive
+                        "bearish" -> theme.negative
+                        else -> theme.text
+                    },
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(
+                            (if (row.side == "bearish") theme.negative else theme.positive).copy(alpha = 0.12f)
+                        )
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                )
             }
         }
     }
