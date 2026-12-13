@@ -1,0 +1,30 @@
+name: Housekeeping
+
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays 04:17 UTC — after the weekend commit rush
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          days-before-stale: 30
+          days-before-close: 14
+          stale-issue-message: >
+            Marking stale after 30 days of inactivity. Comment to keep it open;
+            it closes after 14 more days. Educational roadmap ideas are welcome —
+            add a concrete user story so it survives triage.
+          stale-pr-message: >
+            Marking stale after 30 days without activity. Rebase or comment to
+            keep the PR open.
+          exempt-issue-labels: roadmap,pinned,security
+          exempt-pr-labels: pinned,security,work-in-progress
+          stale-issue-label: stale
+          stale-pr-label: stale
