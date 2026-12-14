@@ -1032,6 +1032,16 @@ open class TradingRepository(private val database: BYSELDatabase) {
         }
     }
 
+    suspend fun getDelivery(forceRefresh: Boolean = false): Result<DeliveryResponse> {
+        return try {
+            Result.Success(apiService.getDelivery(forceRefresh))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.Error(e.message.orEmpty().ifBlank { "Delivery data unavailable." })
+        }
+    }
+
     suspend fun getMarketValuation(forceRefresh: Boolean = false): Result<ValuationResponse> {
         return try {
             Result.Success(apiService.getMarketValuation(forceRefresh))

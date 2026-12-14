@@ -214,7 +214,132 @@ def get_bulk_block_deals(force_refresh: bool = False) -> Dict[str, Any]:
     return _cache_put(key, payload)
 
 
+# --------------------------- deliverable % ---------------------------
+
+# NSE publishes end-of-day deliverable data per symbol. It is yesterday's
+# picture, and that is exactly its value: unhurried, post-close truth about
+# who took delivery versus who flipped intraday.
+_DELIV_URL_TEMPLATE = (
+    "https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_{dmy}.csv"
+)
+_DELIV_CACHE_TTL_SECONDS = int(os.getenv("DELIVERY_CACHE_TTL_SECONDS", "1800"))
+
+
+def _last_trading_days(count: int = 7) -> List[str]:
+    out: List[str] = []
+    day = date.today()
+    while len(out) < count:
+        day = day - timedelta(days=1)
+        if day.weekday() < 5:  # Mon–Fri; holidays just 404 and we walk further back
+            out.append(day.strftime("%d%m%Y"))
+    return out
+
+
+def _fetch_deliverable_rows() -> List[Dict[str, Any]]:
+    import csv
+    import io
+
+    try:
+        import requests
+
+        session = requests.Session()
+    except Exception as exc:
+        logger.debug("delivery session failed: %s", exc)
+        return []
+    try:
+        session.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept": "text/csv,*/*"})
+    except Exception as exc:
+        logger.debug("delivery headers failed: %s", exc)
+
+    for dmy in _last_trading_days(7):
+        try:
+            resp = session.get(_DELIV_URL_TEMPLATE.format(dmy=dmy), timeout=15)
+            if resp.status_code != 200 or not resp.text or "SYMBOL" not in resp.text[:2000]:
+                continue
+            reader = csv.DictReader(io.StringIO(resp.text))
+            rows: List[Dict[str, Any]] = []
+            for row in reader:
+                clean = {(k or "").strip(): (v or "").strip() for k, v in row.items()}
+                symbol = clean.get("SYMBOL", "").upper()
+                if not symbol:
+                    continue
+                try:
+                    deliv_pct = float(clean.get("DELIV_PER") or 0.0)
+                    close = float(clean.get("CLOSE_PRICE") or 0.0)
+                    pct = float(clean.get("CHANGE") or 0.0)  # CHANGE is in ₹? NSE bhav gives CHANGE in %? keep raw
+                except ValueError:
+                    continue
+                rows.append(
+                    {
+                        "symbol": symbol,
+                        "close": round(close, 2),
+                        "deliveryPct": round(deliv_pct, 1),
+                        "series": clean.get("SERIES", ""),
+                    }
+                )
+            if rows:
+                rows.sort(key=lambda r: -r["deliveryPct"])
+                return rows
+        except Exception as exc:
+            logger.debug("deliverable fetch failed for %s: %s", dmy, exc)
+            continue
+    return []
+
+
+def _delivery_scan_rows(min_pct: float, max_pct: Optional[float], limit: int) -> Tuple[List[Dict[str, Any]], int]:
+    all_rows = _fetch_deliverable_rows()
+    if not all_rows:
+        return [], 0
+    from .market_scanner import NIFTY50_UNIVERSE
+
+    universe = set(NIFTY50_UNIVERSE)
+    filtered = [
+        r for r in all_rows
+        if r["symbol"] in universe
+        and r["deliveryPct"] >= min_pct
+        and (max_pct is None or r["deliveryPct"] <= max_pct)
+    ]
+    return filtered[:limit], len(universe)
+
+
+_DELIVERY_EDUCATION = [
+    "Deliverable % is the share of traded quantity that investors kept (demat delivery) rather than traded back intraday. High delivery on an up-day is accumulation; low delivery on a spike is mostly intraday flipping.",
+    "This is end-of-day data — yesterday's session. It moves slower than live scans and that is the point: it is harder to fake than a price spike.",
+    "Delivery data on its own is context, not a signal. Combine with the trend and with why the volume appeared (results, news, block deals).",
+]
+
+
+def get_delivery_scans(force_refresh: bool = False) -> Dict[str, Any]:
+    """High/low deliverable-% boards over the NIFTY-50 universe (EOD data)."""
+    key = "delivery"
+    if not force_refresh:
+        cached = _cache_get(key)
+        if cached:
+            return cached
+    high_rows, universe = _delivery_scan_rows(min_pct=60.0, max_pct=None, limit=15)
+    low_rows, _ = _delivery_scan_rows(min_pct=0.0, max_pct=20.0, limit=15)
+    have = bool(high_rows or low_rows)
+    payload = {
+        "generatedAt": _now_iso(),
+        "dataDate": "previous trading day",
+        "highDelivery": high_rows,
+        "lowDelivery": low_rows,
+        "source": "nse" if have else "missing",
+        "cached": False,
+        "notes": [
+            "End-of-day deliverable data from NSE — the previous trading session."
+        ] if have else [
+            "The NSE deliverable report did not load (archives block datacenter IPs sometimes). "
+            "Nothing is filled in — check nseindia.com → products → securities deliverable data.",
+        ],
+        "education": _DELIVERY_EDUCATION,
+    }
+    return _cache_put(key, payload)
+
+
 # --------------------------- index valuation ---------------------------
+
+_INDEXES = ("NIFTY 50", "NIFTY MIDCAP 100", "NIFTY BANK")
 
 _INDEXES = ("NIFTY 50", "NIFTY MIDCAP 100", "NIFTY BANK")
 

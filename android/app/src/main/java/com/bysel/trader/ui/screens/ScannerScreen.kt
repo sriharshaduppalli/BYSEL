@@ -92,10 +92,12 @@ import com.bysel.trader.data.models.FiiDiiResponse
 import com.bysel.trader.data.models.DealsResponse
 import com.bysel.trader.data.models.ValuationResponse
 import com.bysel.trader.data.models.DealRowModel
+import com.bysel.trader.data.models.DeliveryResponse
 import com.bysel.trader.ui.components.CompactFilterChip
 import com.bysel.trader.ui.components.HabitLiteracyCatalog
 import com.bysel.trader.ui.components.exclusiveHorizontalScroll
 import com.bysel.trader.ui.components.rememberHideOnScrollState
+import com.bysel.trader.ui.format.usFmt
 import com.bysel.trader.ui.format.formatSignedPct
 import com.bysel.trader.ui.theme.AppTheme
 import com.bysel.trader.ui.theme.LocalAppTheme
@@ -192,6 +194,7 @@ fun ScannerScreen(
     val fiiDii by viewModel.fiiDii.collectAsStateWithLifecycle()
     val deals by viewModel.deals.collectAsStateWithLifecycle()
     val valuation by viewModel.valuation.collectAsStateWithLifecycle()
+    val delivery by viewModel.delivery.collectAsStateWithLifecycle()
     val flowsLoading by viewModel.flowsLoading.collectAsStateWithLifecycle()
     val payload = scannerByMode[selected.apiMode]
     val activeBoard = scannerBoards.active
@@ -431,9 +434,11 @@ fun ScannerScreen(
                     fiiDii = fiiDii,
                     deals = deals,
                     valuation = valuation,
+                    delivery = delivery,
                     loading = flowsLoading,
                     onRefresh = { viewModel.loadFlows(force = true) },
                     onOpenSymbol = { symbol -> onOpenSymbol(ScannerRow(symbol = symbol)) },
+                    onAskAi = onAskAi,
                 )
             }
             selected == ScannerModeChip.LIVE -> {
@@ -456,6 +461,7 @@ fun ScannerScreen(
                         )
                     },
                     onPracticeOptions = onPracticeOptions,
+                    onAskAi = onAskAi,
                 )
             }
             loading && payload == null -> {
@@ -780,6 +786,7 @@ private fun FoScanBoard(
                 onRefresh = onRefresh,
                 onOpenSymbol = onOpenSymbol,
                 onPracticeFutures = onPracticeFutures,
+                onAskAi = onAskAi,
             )
         }
 
@@ -815,6 +822,7 @@ private fun FoParticipationCard(
     onRefresh: () -> Unit,
     onOpenSymbol: (String) -> Unit,
     onPracticeFutures: (String) -> Unit,
+    onAskAi: (String) -> Unit,
 ) {
     val theme = LocalAppTheme.current
     Card(
@@ -855,7 +863,7 @@ private fun FoParticipationCard(
                     )
                 }
                 else -> {
-                    pack.indices.forEach { row -> FoScanRowLine(row, onOpenSymbol, onPracticeFutures) }
+                    pack.indices.forEach { row -> FoScanRowLine(row, onOpenSymbol, onPracticeFutures, onAskAi) }
                     if (pack.stocks.isNotEmpty()) {
                         Text(
                             "Top stock futures by OI change",
@@ -863,7 +871,7 @@ private fun FoParticipationCard(
                             fontWeight = FontWeight.SemiBold,
                             color = theme.text,
                         )
-                        pack.stocks.take(8).forEach { row -> FoScanRowLine(row, onOpenSymbol, onPracticeFutures) }
+                        pack.stocks.take(8).forEach { row -> FoScanRowLine(row, onOpenSymbol, onPracticeFutures, onAskAi) }
                     }
                     pack.pcr.filter { it.pcr != null }.forEach { p ->
                         Text(
@@ -879,7 +887,12 @@ private fun FoParticipationCard(
 }
 
 @Composable
-private fun FoScanRowLine(row: FoScanRow, onOpenSymbol: (String) -> Unit, onPracticeFutures: (String) -> Unit) {
+private fun FoScanRowLine(
+    row: FoScanRow,
+    onOpenSymbol: (String) -> Unit,
+    onPracticeFutures: (String) -> Unit,
+    onAskAi: (String) -> Unit,
+) {
     val theme = LocalAppTheme.current
     Row(
         modifier = Modifier
@@ -910,6 +923,15 @@ private fun FoScanRowLine(row: FoScanRow, onOpenSymbol: (String) -> Unit, onPrac
         }
         TextButton(onClick = { onPracticeFutures(row.symbol) }, contentPadding = PaddingValues(0.dp)) {
             Text("Practice", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = theme.primary)
+        }
+        TextButton(
+            onClick = {
+                val why = row.buildUpLabel.ifBlank { "this OI reading" }
+                onAskAi("Explain for a beginner: $why on ${row.symbol} futures. What does it mean and what should I check next?")
+            },
+            contentPadding = PaddingValues(0.dp),
+        ) {
+            Text("Ask AI", fontSize = 12.sp, color = theme.primary)
         }
     }
 }
@@ -1014,9 +1036,11 @@ private fun FlowsBoard(
     fiiDii: FiiDiiResponse?,
     deals: DealsResponse?,
     valuation: ValuationResponse?,
+    delivery: DeliveryResponse?,
     loading: Boolean,
     onRefresh: () -> Unit,
     onOpenSymbol: (String) -> Unit,
+    onAskAi: (String) -> Unit,
 ) {
     val theme = LocalAppTheme.current
     LazyColumn(
@@ -1135,6 +1159,64 @@ private fun FlowsBoard(
                 }
             }
         }
+        // --- Deliverable % (yesterday's truth) ---
+        item {
+            Card(colors = byselCardColors(), elevation = byselCardElevation(), border = byselCardBorder(), shape = RoundedCornerShape(14.dp)) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Deliverable % (yesterday)", fontWeight = FontWeight.SemiBold, color = theme.text)
+                    val high = delivery?.highDelivery.orEmpty()
+                    val low = delivery?.lowDelivery.orEmpty()
+                    if (high.isEmpty() && low.isEmpty()) {
+                        Text(
+                            delivery?.notes?.joinToString(" ") ?: "Delivery data did not load.",
+                            fontSize = 12.sp, color = theme.textSecondary,
+                        )
+                    } else {
+                        if (high.isNotEmpty()) {
+                            Text("Heavy delivery — investors kept what they bought", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = theme.positive)
+                            high.take(5).forEach { d ->
+                                Text(
+                                    "${d.symbol} · ${d.deliveryPct}% delivered · close ₹${usFmt("%.2f", d.close)}",
+                                    fontSize = 12.sp,
+                                    color = theme.text,
+                                    modifier = Modifier.clickable { onOpenSymbol(d.symbol) },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        if (low.isNotEmpty()) {
+                            Text("Thin delivery — mostly intraday flipping", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = theme.negative)
+                            low.take(5).forEach { d ->
+                                Text(
+                                    "${d.symbol} · ${d.deliveryPct}% delivered · close ₹${usFmt("%.2f", d.close)}",
+                                    fontSize = 12.sp,
+                                    color = theme.text,
+                                    modifier = Modifier.clickable { onOpenSymbol(d.symbol) },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                    delivery?.education?.forEach { line ->
+                        Text("• $line", fontSize = 11.sp, color = theme.textSecondary, lineHeight = 15.sp)
+                    }
+                    TextButton(
+                        onClick = {
+                            val top = delivery?.highDelivery?.firstOrNull()?.symbol
+                            onAskAi(
+                                if (top != null) "What does high delivery percentage mean for $top and how should a beginner read yesterday's delivery data?"
+                                else "How should a beginner read deliverable percentage data in Indian stocks?"
+                            )
+                        },
+                        contentPadding = PaddingValues(0.dp),
+                    ) {
+                        Text("Ask ISM about delivery data", fontSize = 12.sp, color = theme.primary)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -1209,6 +1291,7 @@ private fun LiveScanBoard(
     onRetry: () -> Unit,
     onOpenSymbol: (LiveScanRow) -> Unit,
     onPracticeOptions: (String) -> Unit,
+    onAskAi: (String) -> Unit,
 ) {
     val theme = LocalAppTheme.current
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1272,7 +1355,12 @@ private fun LiveScanBoard(
                         }
                     }
                     items(payload.rows, key = { "${it.symbol}:${it.detail}" }) { row ->
-                        LiveScanRowCard(row = row, onClick = { onOpenSymbol(row) }, onPractice = { onPracticeOptions(row.symbol) })
+                        LiveScanRowCard(
+                            row = row,
+                            onClick = { onOpenSymbol(row) },
+                            onPractice = { onPracticeOptions(row.symbol) },
+                            onAskAi = onAskAi,
+                        )
                     }
                     payload.notes.forEachIndexed { index, note ->
                         item(key = "note_$index") {
@@ -1286,7 +1374,7 @@ private fun LiveScanBoard(
 }
 
 @Composable
-private fun LiveScanRowCard(row: LiveScanRow, onClick: () -> Unit, onPractice: () -> Unit) {
+private fun LiveScanRowCard(row: LiveScanRow, onClick: () -> Unit, onPractice: () -> Unit, onAskAi: (String) -> Unit) {
     val theme = LocalAppTheme.current
     Card(
         modifier = Modifier
@@ -1321,6 +1409,15 @@ private fun LiveScanRowCard(row: LiveScanRow, onClick: () -> Unit, onPractice: (
                 }
                 TextButton(onClick = onPractice, contentPadding = PaddingValues(0.dp)) {
                     Text("Practice", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = theme.primary)
+                }
+                TextButton(
+                    onClick = {
+                        val cue = row.detail.ifBlank { "this reading" }
+                        onAskAi("Explain for a beginner: ${row.symbol} — $cue. What does it mean and what should I check next?")
+                    },
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Text("Ask AI", fontSize = 12.sp, color = theme.primary)
                 }
             }
             if (row.detail.isNotBlank()) {

@@ -101,6 +101,45 @@ def test_valuation_short_history_reports_building_band(monkeypatch, tmp_path):
     assert band["min"] == band["max"] == 22.1
 
 
+def test_delivery_boards_rank_and_go_honest(monkeypatch):
+    csv_text = (
+        "SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP,TOTALTRADES,ISIN,DELIV_QTY,DELIV_PER\n"
+        "RELIANCE,EQ,100,110,99,108,108,100,500000,50000000,12-DEC-2026,10000,INE002A01018,400000,80.0\n"
+        "TCS,EQ,100,110,99,109,109,100,500000,50000000,12-DEC-2026,10000,INE467A01029,50000,10.0\n"
+    )
+    class FakeResp:
+        status_code = 200
+        text = csv_text
+
+    class FakeSession:
+        headers = {}
+
+        def get(self, url, timeout=15):
+            return FakeResp()
+
+    import app.market_flows as mf
+
+    monkeypatch.setattr("requests.Session", lambda: FakeSession())
+    payload = mf.get_delivery_scans(force_refresh=True)
+    assert payload["source"] == "nse"
+    assert [r["symbol"] for r in payload["highDelivery"]] == ["RELIANCE"]
+    assert payload["highDelivery"][0]["deliveryPct"] == 80.0
+    assert [r["symbol"] for r in payload["lowDelivery"]] == ["TCS"]
+    assert any("yesterday" in n.lower() or "previous trading" in n.lower() for n in payload["notes"])
+
+    # Blocked archives → honest empty state
+    import requests as requests_mod
+
+    class Boom:
+        def get(self, *a, **k):
+            raise RuntimeError("blocked")
+
+    monkeypatch.setattr(requests_mod, "Session", lambda: Boom())
+    empty = mf.get_delivery_scans(force_refresh=True)
+    assert empty["source"] == "missing" and empty["highDelivery"] == []
+    assert any("did not load" in n for n in empty["notes"])
+
+
 def test_valuation_honest_empty_when_blocked(monkeypatch):
     monkeypatch.setattr(market_flows, "_nse_json", lambda url, timeout=12: None)
     payload = market_flows.get_market_valuation(force_refresh=True)

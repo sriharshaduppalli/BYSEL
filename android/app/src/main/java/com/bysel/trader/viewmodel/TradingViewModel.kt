@@ -4347,6 +4347,8 @@ class TradingViewModel(
     val deals: StateFlow<DealsResponse?> = _deals.asStateFlow()
     private val _valuation = MutableStateFlow<ValuationResponse?>(null)
     val valuation: StateFlow<ValuationResponse?> = _valuation.asStateFlow()
+    private val _delivery = MutableStateFlow<DeliveryResponse?>(null)
+    val delivery: StateFlow<DeliveryResponse?> = _delivery.asStateFlow()
 
     fun loadFlows(force: Boolean = false) {
         if (_flowsLoading.value) return
@@ -4362,6 +4364,9 @@ class TradingViewModel(
                     }
                     launch {
                         _valuation.value = (repository.getMarketValuation(force) as? Result.Success)?.data ?: _valuation.value
+                    }
+                    launch {
+                        _delivery.value = (repository.getDelivery(force) as? Result.Success)?.data ?: _delivery.value
                     }
                 }
             } finally {

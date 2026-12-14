@@ -1540,6 +1540,23 @@ data class DealRowModel(
     @SerializedName("sellPrice") val sellPrice: Double? = null,
 )
 
+data class DeliverableRowModel(
+    @SerializedName("symbol") val symbol: String = "",
+    @SerializedName("close") val close: Double = 0.0,
+    @SerializedName("deliveryPct") val deliveryPct: Double = 0.0,
+)
+
+data class DeliveryResponse(
+    @SerializedName("generatedAt") val generatedAt: String = "",
+    @SerializedName("dataDate") val dataDate: String = "",
+    @SerializedName("highDelivery") val highDelivery: List<DeliverableRowModel> = emptyList(),
+    @SerializedName("lowDelivery") val lowDelivery: List<DeliverableRowModel> = emptyList(),
+    @SerializedName("source") val source: String = "missing",
+    @SerializedName("cached") val cached: Boolean = false,
+    @SerializedName("notes") val notes: List<String> = emptyList(),
+    @SerializedName("education") val education: List<String> = emptyList(),
+)
+
 data class DealsResponse(
     @SerializedName("generatedAt") val generatedAt: String = "",
     @SerializedName("bulk") val bulk: List<DealRowModel> = emptyList(),

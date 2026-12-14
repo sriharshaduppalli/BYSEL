@@ -4018,6 +4018,12 @@ async def fo_performance_endpoint(user=Depends(get_current_user)):
 
 # ==================== FLOWS & VALUATION ====================
 
+@router.get("/market/flows/delivery")
+async def delivery_endpoint(forceRefresh: bool = Query(False)):
+    """End-of-day deliverable-% boards (high vs low) for the NIFTY-50 universe."""
+    return await asyncio.to_thread(market_flows.get_delivery_scans, forceRefresh)
+
+
 @router.get("/market/flows/fii-dii")
 async def fii_dii_endpoint(forceRefresh: bool = Query(False)):
     """FII/DII net activity from the NSE snapshot; honest empty when blocked."""

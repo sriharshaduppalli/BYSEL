@@ -460,6 +460,11 @@ interface BYSELApiService {
         @Query("forceRefresh") forceRefresh: Boolean = false,
     ): DealsResponse
 
+    @GET("/market/flows/delivery")
+    suspend fun getDelivery(
+        @Query("forceRefresh") forceRefresh: Boolean = false,
+    ): DeliveryResponse
+
     @GET("/market/valuation")
     suspend fun getMarketValuation(
         @Query("forceRefresh") forceRefresh: Boolean = false,
