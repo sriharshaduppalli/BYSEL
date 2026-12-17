@@ -1010,6 +1010,9 @@ private fun NotificationsSettingsDialog(
     var priceAlertsEnabled by remember {
         mutableStateOf(alertsManager.arePriceAlertNotificationsEnabled())
     }
+    var scanAlertsEnabled by remember {
+        mutableStateOf(alertsManager.areScanAlertNotificationsEnabled())
+    }
     val permissionGranted = alertsManager.hasPostNotificationPermission()
     val systemEnabled = alertsManager.areSystemNotificationsEnabled()
 
@@ -1032,10 +1035,10 @@ private fun NotificationsSettingsDialog(
                     color = if (alertsManager.canDeliverNotifications()) theme.positive else theme.negative,
                 )
                 Text(
-                    text = "BYSEL uses notifications only for price alerts you create. " +
-                        "Levels are checked about every 15 minutes in the background, and faster " +
-                        "while the app is open. We request permission when you turn banners on — " +
-                        "alerts still save and show in the app if you deny.",
+                    text = "Price alerts check levels about every 15 minutes in the background. " +
+                        "Scan alerts re-run your saved custom screens once after market close " +
+                        "(~4:05 pm IST) and notify when names still match. Alerts still save " +
+                        "in-app if you deny notification permission.",
                     fontSize = 12.sp,
                     color = theme.textSecondary,
                 )
@@ -1048,6 +1051,22 @@ private fun NotificationsSettingsDialog(
                     onValueChange = { enabled ->
                         priceAlertsEnabled = enabled
                         alertsManager.setPriceAlertNotificationsEnabled(enabled)
+                        onStatusChanged()
+                    },
+                )
+
+                SettingItem(
+                    icon = Icons.Filled.FilterList,
+                    title = "Scan alert banners",
+                    subtitle = if (scanAlertsEnabled) {
+                        "After close · saved screens"
+                    } else {
+                        "Disabled"
+                    },
+                    value = scanAlertsEnabled,
+                    onValueChange = { enabled ->
+                        scanAlertsEnabled = enabled
+                        alertsManager.setScanAlertNotificationsEnabled(enabled)
                         onStatusChanged()
                     },
                 )

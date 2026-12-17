@@ -10,6 +10,7 @@ class ShortcutActionsTest {
         assertEquals(2, ShortcutActions.tabForAction(ShortcutActions.BUY_STOCK))
         assertEquals(4, ShortcutActions.tabForAction(ShortcutActions.MARKET_STATUS))
         assertEquals(7, ShortcutActions.tabForAction(ShortcutActions.PRICE_ALERTS))
+        assertEquals(28, ShortcutActions.tabForAction(ShortcutActions.SCANNER))
     }
 
     @Test

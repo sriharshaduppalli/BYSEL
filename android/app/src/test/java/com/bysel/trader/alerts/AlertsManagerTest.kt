@@ -21,4 +21,22 @@ class AlertsManagerTest {
         mgr.sendPriceAlert(alert, 123.45)
         Assert.assertTrue(true)
     }
+
+    @Test
+    fun sendScanAlert_andPrefs_doNotThrow() {
+        val ctx = ApplicationProvider.getApplicationContext<Application>()
+        val mgr = AlertsManager(ctx)
+        Assert.assertTrue(mgr.areScanAlertNotificationsEnabled())
+        mgr.setScanAlertNotificationsEnabled(false)
+        Assert.assertFalse(mgr.areScanAlertNotificationsEnabled())
+        mgr.setScanAlertNotificationsEnabled(true)
+        mgr.markScanAlertDay("2025-12-16")
+        Assert.assertEquals("2025-12-16", mgr.lastScanAlertDay())
+        mgr.sendScanAlert(
+            screenId = 7,
+            screenName = "Quality compounders",
+            matched = 4,
+            symbols = listOf("INFY", "TCS", "HCLTECH"),
+        )
+    }
 }

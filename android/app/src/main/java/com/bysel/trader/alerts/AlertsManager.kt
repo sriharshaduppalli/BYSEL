@@ -12,7 +12,11 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.bysel.trader.MainActivity
@@ -22,14 +26,20 @@ import com.bysel.trader.navigation.ShortcutActions
 import java.util.concurrent.TimeUnit
 
 private const val CHANNEL_PRICE_ALERTS = "bysel_price_alerts"
+private const val CHANNEL_SCAN_ALERTS = "bysel_scan_alerts"
 private const val CHANNEL_PRACTICE = "bysel_practice"
 private const val CHANNEL_LEGACY = "bysel_alerts"
 private const val GROUP_PRICE_ALERTS = "bysel_price_alerts_group"
+private const val GROUP_SCAN_ALERTS = "bysel_scan_alerts_group"
 private const val NOTIF_ID_BASE = 10_000
+private const val SCAN_NOTIF_ID_BASE = 12_000
 private const val TEST_NOTIF_ID = 19_999
 private const val PRICE_SUMMARY_ID = 19_998
+private const val SCAN_SUMMARY_ID = 19_997
 const val PREFS_ALERTS = "bysel_settings"
 const val PREF_PRICE_ALERT_NOTIFICATIONS = "price_alert_notifications_enabled"
+const val PREF_SCAN_ALERT_NOTIFICATIONS = "scan_alert_notifications_enabled"
+const val PREF_LAST_SCAN_ALERT_DAY = "last_scan_alert_day"
 
 class AlertsManager(private val context: Context) {
 
@@ -42,6 +52,7 @@ class AlertsManager(private val context: Context) {
     init {
         createChannelsIfNeeded()
         scheduleBackgroundAlertWorker()
+        scheduleScanAlertWorker()
     }
 
     private fun createChannelsIfNeeded() {
@@ -54,6 +65,15 @@ class AlertsManager(private val context: Context) {
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
                 description = "Triggered when a watched stock crosses your price level"
+            },
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_SCAN_ALERTS,
+                "Scan alerts",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                description = "After market close when a saved custom screen still has matches"
             },
         )
         nm.createNotificationChannel(
@@ -84,6 +104,20 @@ class AlertsManager(private val context: Context) {
         prefs.edit().putBoolean(PREF_PRICE_ALERT_NOTIFICATIONS, enabled).apply()
     }
 
+    fun areScanAlertNotificationsEnabled(): Boolean =
+        prefs.getBoolean(PREF_SCAN_ALERT_NOTIFICATIONS, true)
+
+    fun setScanAlertNotificationsEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(PREF_SCAN_ALERT_NOTIFICATIONS, enabled).apply()
+        if (enabled) scheduleScanAlertWorker(force = true)
+    }
+
+    fun lastScanAlertDay(): String? = prefs.getString(PREF_LAST_SCAN_ALERT_DAY, null)
+
+    fun markScanAlertDay(dayKey: String) {
+        prefs.edit().putString(PREF_LAST_SCAN_ALERT_DAY, dayKey).apply()
+    }
+
     fun hasPostNotificationPermission(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
         return ContextCompat.checkSelfPermission(
@@ -99,11 +133,19 @@ class AlertsManager(private val context: Context) {
             hasPostNotificationPermission() &&
             areSystemNotificationsEnabled()
 
+    fun canDeliverScanAlerts(): Boolean =
+        areScanAlertNotificationsEnabled() &&
+            hasPostNotificationPermission() &&
+            areSystemNotificationsEnabled()
+
     fun notificationStatusLabel(): String = when {
-        !arePriceAlertNotificationsEnabled() -> "Price alert notifications are off"
         !hasPostNotificationPermission() -> "Permission needed to show alerts"
         !areSystemNotificationsEnabled() -> "Notifications blocked in system settings"
-        else -> "Price alerts can notify on this device"
+        !arePriceAlertNotificationsEnabled() && !areScanAlertNotificationsEnabled() ->
+            "Price and scan alert banners are off"
+        !arePriceAlertNotificationsEnabled() -> "Price alerts off · scan alerts on"
+        !areScanAlertNotificationsEnabled() -> "Price alerts on · scan alerts off"
+        else -> "Price and scan alerts can notify on this device"
     }
 
     fun sendPriceAlert(alert: Alert, price: Double, detail: String? = null) {
@@ -138,7 +180,7 @@ class AlertsManager(private val context: Context) {
         notify(
             id = TEST_NOTIF_ID,
             title = "Notifications work",
-            body = "You’ll get a similar banner when a price alert triggers.",
+            body = "You’ll get a similar banner when a price or scan alert triggers.",
             channelId = CHANNEL_PRACTICE,
             shortcutAction = ShortcutActions.PRICE_ALERTS,
             symbol = null,
@@ -147,6 +189,44 @@ class AlertsManager(private val context: Context) {
             postGroupSummary = false,
         )
         return true
+    }
+
+    /**
+     * Post-close match for a saved custom screen. Title stays short; body lists
+     * a few symbols so the learner can open Scanner without guessing.
+     */
+    fun sendScanAlert(
+        screenId: Int,
+        screenName: String,
+        matched: Int,
+        symbols: List<String>,
+    ) {
+        if (!canDeliverScanAlerts()) return
+        val title = screenName.trim().ifBlank { "Saved screen" }.take(30)
+        val sample = symbols.filter { it.isNotBlank() }.take(3).joinToString(", ")
+        val body = when {
+            sample.isNotBlank() && matched > symbols.size ->
+                "$matched matches after close · $sample…"
+            sample.isNotBlank() ->
+                "$matched match${if (matched == 1) "" else "es"} after close · $sample"
+            else ->
+                "$matched name${if (matched == 1) "" else "s"} matched after market close"
+        }
+        notify(
+            id = SCAN_NOTIF_ID_BASE + (screenId and 0x0FFF),
+            title = title,
+            body = body,
+            channelId = CHANNEL_SCAN_ALERTS,
+            shortcutAction = ShortcutActions.SCANNER,
+            symbol = symbols.firstOrNull(),
+            category = NotificationCompat.CATEGORY_STATUS,
+            groupKey = GROUP_SCAN_ALERTS,
+            postGroupSummary = true,
+            summaryChannelId = CHANNEL_SCAN_ALERTS,
+            summaryId = SCAN_SUMMARY_ID,
+            summaryTitle = "Scan alerts",
+            summaryText = "Saved screens matched after close",
+        )
     }
 
     private fun notify(
@@ -159,6 +239,10 @@ class AlertsManager(private val context: Context) {
         category: String,
         groupKey: String?,
         postGroupSummary: Boolean,
+        summaryChannelId: String = CHANNEL_PRICE_ALERTS,
+        summaryId: Int = PRICE_SUMMARY_ID,
+        summaryTitle: String = "Price alerts",
+        summaryText: String = "Market level crossed",
     ) {
         val contentPending = activityPending(id, shortcutAction, symbol)
         val builder = NotificationCompat.Builder(context, channelId)
@@ -182,25 +266,39 @@ class AlertsManager(private val context: Context) {
         try {
             nmCompat.notify(id, builder.build())
             if (postGroupSummary && !groupKey.isNullOrBlank()) {
-                postPriceAlertSummary(groupKey)
+                postGroupSummary(
+                    groupKey = groupKey,
+                    channelId = summaryChannelId,
+                    summaryId = summaryId,
+                    title = summaryTitle,
+                    text = summaryText,
+                    shortcutAction = shortcutAction,
+                )
             }
         } catch (_: SecurityException) {
             // Android 13+ without POST_NOTIFICATIONS
         }
     }
 
-    private fun postPriceAlertSummary(groupKey: String) {
-        val summary = NotificationCompat.Builder(context, CHANNEL_PRICE_ALERTS)
+    private fun postGroupSummary(
+        groupKey: String,
+        channelId: String,
+        summaryId: Int,
+        title: String,
+        text: String,
+        shortcutAction: String,
+    ) {
+        val summary = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(accentColor)
-            .setContentTitle("Price alerts")
-            .setContentText("Market level crossed")
+            .setContentTitle(title)
+            .setContentText(text)
             .setStyle(
                 NotificationCompat.InboxStyle()
-                    .setSummaryText("Price alerts"),
+                    .setSummaryText(title),
             )
             .setContentIntent(
-                activityPending(PRICE_SUMMARY_ID, ShortcutActions.PRICE_ALERTS, symbol = null),
+                activityPending(summaryId, shortcutAction, symbol = null),
             )
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
@@ -211,7 +309,7 @@ class AlertsManager(private val context: Context) {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
         try {
-            nmCompat.notify(PRICE_SUMMARY_ID, summary)
+            nmCompat.notify(summaryId, summary)
         } catch (_: SecurityException) {
         }
     }
@@ -243,6 +341,28 @@ class AlertsManager(private val context: Context) {
                 .build()
             WorkManager.getInstance(context)
                 .enqueueUniquePeriodicWork("bysel_alerts_poll", ExistingPeriodicWorkPolicy.KEEP, work)
+        } catch (_: Exception) {
+        }
+    }
+
+    /**
+     * One-shot WorkManager job aimed at ~16:05 IST; the worker re-enqueues the next day.
+     * [delayOverrideMs] is used when the live session is still open and we need a nudge.
+     */
+    fun scheduleScanAlertWorker(force: Boolean = false, delayOverrideMs: Long? = null) {
+        try {
+            val delayMs = delayOverrideMs ?: ScanAlertScheduler.delayUntilNextRunMs()
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val work = OneTimeWorkRequestBuilder<ScanAlertWorker>()
+                .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
+                .setConstraints(constraints)
+                .addTag(ScanAlertScheduler.WORK_TAG)
+                .build()
+            val policy = if (force) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP
+            WorkManager.getInstance(context)
+                .enqueueUniqueWork(ScanAlertScheduler.UNIQUE_WORK_NAME, policy, work)
         } catch (_: Exception) {
         }
     }

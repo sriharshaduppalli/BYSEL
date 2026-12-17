@@ -11,13 +11,15 @@ object ShortcutActions {
     const val BUY_STOCK = "buy_stock"
     const val MARKET_STATUS = "market_status"
     const val PRICE_ALERTS = "price_alerts"
+    const val SCANNER = "scanner"
 
-    /** Tab ids aligned with BYSELApp navigation (0–4 pager; 7 = Alerts via More). */
+    /** Tab ids aligned with BYSELApp navigation (0–4 pager; 7 = Alerts; 28 = Scanner). */
     fun tabForAction(action: String?): Int = when (action) {
         OPEN_PORTFOLIO -> 3
         BUY_STOCK -> 2
         MARKET_STATUS -> 4
         PRICE_ALERTS -> 7
+        SCANNER -> 28
         else -> 0
     }
 }

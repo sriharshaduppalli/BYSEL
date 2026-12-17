@@ -44,6 +44,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,11 +67,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bysel.trader.alerts.AlertsManager
 import com.bysel.trader.data.CustomScannerFilters
 import com.bysel.trader.data.ScannerBoard
 import com.bysel.trader.data.ScannerBoards
@@ -1490,6 +1493,12 @@ private fun CustomScreensBoard(
         viewModel.runCustomScreen(def.copy(limit = 20))
     }
 
+    val context = LocalContext.current
+    val alertsManager = remember { AlertsManager(context) }
+    var scanAlertsOn by remember {
+        mutableStateOf(alertsManager.areScanAlertNotificationsEnabled())
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         if (message != null) {
             Text(
@@ -1498,6 +1507,36 @@ private fun CustomScreensBoard(
                 color = theme.textSecondary,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
+        }
+        if (savedScreens.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "Alert after market close",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = theme.text,
+                    )
+                    Text(
+                        "Re-runs saved screens ~4:05 pm IST",
+                        fontSize = 11.sp,
+                        color = theme.textSecondary,
+                    )
+                }
+                Switch(
+                    checked = scanAlertsOn,
+                    onCheckedChange = { on ->
+                        scanAlertsOn = on
+                        alertsManager.setScanAlertNotificationsEnabled(on)
+                    },
+                )
+            }
         }
         ScreenPickerRow(
             meta = meta,
